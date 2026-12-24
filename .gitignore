@@ -485,3 +485,11 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+
+# Local / Secret appsettings files (keep appsettings.json as template)
+appsettings.*.json
+!appsettings.Development.json
+!appsettings.Production.json
+**/appsettings.Local.json
+**/appsettings.Secrets.json

@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="GroceryStore.API/GroceryStore.API.csproj" />
+  <Project Path="GroceryStore.Core/GroceryStore.Core.csproj" />
+  <Project Path="GroceryStore.Infra/GroceryStore.Infra.csproj" />
 </Solution>
