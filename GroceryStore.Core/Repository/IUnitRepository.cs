@@ -1,8 +1,16 @@
-﻿using System;
+﻿using GalaxyTraining.Core.Models;
+using System.Collections.Generic;
 
-public class Class1
+namespace GalaxyTraining.Core.Repository
 {
-	public Class1()
-	{
-	}
+    public interface IUnitRepository
+    {
+        List<Unit> GetAllUnits();
+
+        int CreateUnit(Unit unit);
+
+        int UpdateUnit(Unit unit);
+
+        int DeleteUnit(int unitId);
+    }
 }

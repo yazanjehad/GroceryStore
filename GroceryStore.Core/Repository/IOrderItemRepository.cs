@@ -1,8 +1,16 @@
-﻿using System;
+﻿using GalaxyTraining.Core.Models;
+using System.Collections.Generic;
 
-public class Class1
+namespace GalaxyTraining.Core.Repository
 {
-	public Class1()
-	{
-	}
+    public interface IOrderItemRepository
+    {
+        List<OrderItem> GetOrderItems(int orderId);
+
+        int CreateOrderItem(int orderId, int productId, decimal quantity);
+
+        int UpdateOrderItem(int orderItemId, decimal quantity);
+
+        int DeleteOrderItem(int orderItemId);
+    }
 }

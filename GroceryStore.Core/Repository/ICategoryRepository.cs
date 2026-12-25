@@ -1,8 +1,16 @@
-﻿using System;
+﻿using GalaxyTraining.Core.Models;
+using System.Collections.Generic;
 
-public class Class1
+namespace GalaxyTraining.Core.Repository
 {
-	public Class1()
-	{
-	}
+    public interface ICategoryRepository
+    {
+        List<Category> GetAllCategories();
+
+        int CreateCategory(Category category);
+
+        int UpdateCategory(Category category);
+
+        int DeleteCategory(int categoryId);
+    }
 }
