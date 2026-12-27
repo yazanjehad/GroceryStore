@@ -1,17 +1,7 @@
-<<<<<<< HEAD
-﻿using System;
-
-public class Class1
-{
-	public Class1()
-	{
-	}
-}
-=======
-﻿using GalaxyTraining.Core.Models;
+using GroceryStore.Core.Models;
 using System.Collections.Generic;
 
-namespace GalaxyTraining.Core.Repository
+namespace GroceryStore.Core.Repository
 {
     public interface ICategoryRepository
     {
@@ -24,4 +14,3 @@ namespace GalaxyTraining.Core.Repository
         int DeleteCategory(int categoryId);
     }
 }
->>>>>>> origin/feature/repo-category
