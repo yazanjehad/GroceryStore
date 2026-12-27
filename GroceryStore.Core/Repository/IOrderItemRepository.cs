@@ -1,27 +1,15 @@
-<<<<<<< HEAD
-﻿using System;
-
-public class Class1
-{
-	public Class1()
-	{
-	}
-}
-=======
-﻿using GalaxyTraining.Core.Models;
 using System.Collections.Generic;
+using GroceryStore.Core.Models;
 
-namespace GalaxyTraining.Core.Repository
+namespace GroceryStore.Core.Repository;
+
+public interface IOrderItemRepository
 {
-    public interface IOrderItemRepository
-    {
-        List<OrderItem> GetOrderItems(int orderId);
+    List<Orderitem> GetOrderItems(int orderId);
 
-        int CreateOrderItem(int orderId, int productId, decimal quantity);
+    int CreateOrderItem(int orderId, int productId, decimal quantity);
 
-        int UpdateOrderItem(int orderItemId, decimal quantity);
+    int UpdateOrderItem(int orderItemId, decimal quantity);
 
-        int DeleteOrderItem(int orderItemId);
-    }
+    int DeleteOrderItem(int orderItemId);
 }
->>>>>>> origin/feature/repo-category
