@@ -1,14 +1,20 @@
+using System.Reflection;
+using System.Security.Claims;
+using System.Text;
 using FluentValidation;
 using GroceryStore.API.Filters;
 using GroceryStore.API.Middleware;
 using GroceryStore.API.Services;
 using GroceryStore.Core.Common;
 using GroceryStore.Core.Repository;
+using GroceryStore.Core.Services;
+using GroceryStore.Infra.Auth;
 using GroceryStore.Infra.Common;
 using GroceryStore.Infra.Repository;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,8 +35,75 @@ builder.Services.AddSingleton<ILocalizationService, JsonLocalizationService>();
 // FluentValidation Validators (enable once validators exist in GroceryStore.Core)
 // builder.Services.AddValidatorsFromAssembly(typeof(ApiResponse<>).Assembly);
 
-// Database & Repositories (DI)
+// JWT Options + Validation on Startup
+builder.Services
+    .AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(o => Encoding.UTF8.GetByteCount(o.SecretKey) >= 32, "Jwt:SecretKey must be at least 32 bytes.")
+    .ValidateOnStart();
+
+var jwtOptions = builder.Configuration
+    .GetSection(JwtOptions.SectionName)
+    .Get<JwtOptions>() ?? new JwtOptions();
+
+// Authentication & Authorization (JWT Bearer + RBAC)
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
+            RoleClaimType = ClaimTypes.Role,
+            NameClaimType = ClaimTypes.Name,
+            ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                var localization = context.HttpContext.RequestServices.GetRequiredService<ILocalizationService>();
+
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.ContentType = "application/json";
+
+                var payload = ApiResponse<object>.Fail(
+                    messageKey: "common.unauthorized",
+                    message: localization.GetMessage("common.unauthorized"));
+
+                await context.Response.WriteAsJsonAsync(payload);
+            },
+            OnForbidden = async context =>
+            {
+                var localization = context.HttpContext.RequestServices.GetRequiredService<ILocalizationService>();
+
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.ContentType = "application/json";
+
+                var payload = ApiResponse<object>.Fail(
+                    messageKey: "common.forbidden",
+                    message: localization.GetMessage("common.forbidden"));
+
+                await context.Response.WriteAsJsonAsync(payload);
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+// Database, Auth & Repositories (DI)
 builder.Services.AddScoped<IDbContext, DbContext>();
+builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IInventoryBatchRepository, InventoryBatchRepository>();
@@ -63,7 +136,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Enter: Bearer {your JWT token}"
     });
 
-    // يضع القفل في Swagger فقط على الـ Controllers/Actions التي تحمل [Authorize]
     options.OperationFilter<AuthorizeOperationFilter>();
 });
 
@@ -81,7 +153,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// TICKET-18 will add: app.UseAuthentication();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
