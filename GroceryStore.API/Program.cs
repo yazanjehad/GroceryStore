@@ -1,8 +1,6 @@
 
 using GroceryStore.Core.Common;
 using GroceryStore.Infra.Common;
-using GalaxyTraining.Core.Repository;
-using GalaxyTraining.Infra.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,9 +9,6 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IDbContext, DbContext>();
-builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-builder.Services.AddScoped<IUnitRepository, UnitRepository>();
-builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
