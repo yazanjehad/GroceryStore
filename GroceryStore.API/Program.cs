@@ -1,6 +1,8 @@
 
 using GroceryStore.Core.Common;
+using GroceryStore.Core.Repository;
 using GroceryStore.Infra.Common;
+using GroceryStore.Infra.Repository;
 using GalaxyTraining.Core.Repository;
 using GalaxyTraining.Infra.Repository;
 
@@ -11,6 +13,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IDbContext, DbContext>();
+builder.Services.AddScoped<IInventoryBatchRepository, InventoryBatchRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IUnitRepository, UnitRepository>();
 builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
