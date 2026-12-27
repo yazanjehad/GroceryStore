@@ -15,6 +15,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using FluentValidation;
+using GalaxyTraining.Core.DTOs.Category;
+using GalaxyTraining.Core.Validators.Category;
+using GalaxyTraining.Infra.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -138,6 +142,18 @@ builder.Services.AddSwaggerGen(options =>
 
     options.OperationFilter<AuthorizeOperationFilter>();
 });
+
+// Service
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// FluentValidation
+builder.Services.AddScoped<
+    IValidator<CreateCategoryDto>,
+    CreateCategoryValidator>();
+
+builder.Services.AddScoped<
+    IValidator<UpdateCategoryDto>,
+    UpdateCategoryValidator>();
 
 var app = builder.Build();
 
