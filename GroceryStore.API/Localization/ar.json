@@ -1,0 +1,25 @@
+﻿{
+  "common": {
+    "success": "تمت العملية بنجاح.",
+    "validation_failed": "فشل التحقق من صحة البيانات.",
+    "unauthorized": "غير مصرح بالوصول.",
+    "forbidden": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+    "not_found": "العنصر المطلوب غير موجود.",
+    "unexpected_error": "حدث خطأ غير متوقع."
+  },
+  "errors": {
+    "ERR_ROLE_EXISTS": "الدور موجود مسبقاً.",
+    "ERR_ROLE_IN_USE": "لا يمكن حذف دور مرتبط بمستخدمين.",
+    "ERR_INVALID_ROLE": "الدور غير صالح.",
+    "ERR_EMAIL_EXISTS": "البريد الإلكتروني مسجل مسبقاً.",
+    "ERR_UNIT_EXISTS": "الوحدة موجودة مسبقاً.",
+    "ERR_CATEGORY_EXISTS": "القسم موجود مسبقاً.",
+    "ERR_INVALID_PRICE": "السعر يجب أن يكون أكبر من صفر.",
+    "ERR_INVALID_BATCH_QTY": "كمية الدفعة غير صالحة.",
+    "ERR_INVALID_QTY": "الكمية يجب أن تكون أكبر من صفر.",
+    "ERR_INSUFFICIENT_STOCK": "الكمية المتوفرة والصالحة في المخزون غير كافية.",
+    "ERR_PRODUCT_INACTIVE": "المنتج غير مفعل.",
+    "ERR_ORDER_ALREADY_CANCELLED": "الطلب ملغي مسبقاً.",
+    "ERR_CANNOT_CANCEL_DELIVERED": "لا يمكن إلغاء طلب تم توصيله."
+  }
+}
