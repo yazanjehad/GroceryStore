@@ -7,6 +7,11 @@
     "not_found": "Requested resource was not found.",
     "unexpected_error": "An unexpected error occurred."
   },
+  "auth": {
+    "invalid_credentials": "Invalid email or password.",
+    "account_inactive": "Account is inactive.",
+    "token_expired": "Session expired, please log in again."
+  },
   "errors": {
     "ERR_ROLE_EXISTS": "Role already exists.",
     "ERR_ROLE_IN_USE": "Role is assigned to existing users.",
