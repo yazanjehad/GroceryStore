@@ -139,7 +139,9 @@ public sealed class LoginRepository : ILoginRepository
             Phone = row.TryGetValue("PHONE", out var phone) && phone is not DBNull and not null
                 ? (string)phone
                 : null,
-            IsActive = Convert.ToInt32(row["IS_ACTIVE"])
+            IsActive = row.TryGetValue("IS_ACTIVE", out var isActive) && isActive is not DBNull and not null
+    ? Convert.ToInt32(isActive) != 0
+    : null,
         };
 
         if (row.TryGetValue("PASSWORD_HASH", out var passwordHash) && passwordHash is not DBNull and not null)
