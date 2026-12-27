@@ -1,0 +1,25 @@
+﻿{
+  "common": {
+    "success": "Operation completed successfully.",
+    "validation_failed": "Validation failed.",
+    "unauthorized": "Unauthorized request.",
+    "forbidden": "You do not have permission to perform this action.",
+    "not_found": "Requested resource was not found.",
+    "unexpected_error": "An unexpected error occurred."
+  },
+  "errors": {
+    "ERR_ROLE_EXISTS": "Role already exists.",
+    "ERR_ROLE_IN_USE": "Role is assigned to existing users.",
+    "ERR_INVALID_ROLE": "Invalid role.",
+    "ERR_EMAIL_EXISTS": "Email is already registered.",
+    "ERR_UNIT_EXISTS": "Unit already exists.",
+    "ERR_CATEGORY_EXISTS": "Category already exists.",
+    "ERR_INVALID_PRICE": "Price must be greater than zero.",
+    "ERR_INVALID_BATCH_QTY": "Invalid batch quantity.",
+    "ERR_INVALID_QTY": "Quantity must be greater than zero.",
+    "ERR_INSUFFICIENT_STOCK": "Insufficient valid stock in inventory.",
+    "ERR_PRODUCT_INACTIVE": "Product is inactive.",
+    "ERR_ORDER_ALREADY_CANCELLED": "Order is already cancelled.",
+    "ERR_CANNOT_CANCEL_DELIVERED": "Delivered orders cannot be cancelled."
+  }
+}
