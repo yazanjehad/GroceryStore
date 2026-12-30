@@ -1,8 +1,10 @@
 ﻿using System;
-
-public class Class1
+namespace GalaxyTraining.Core.DTOs.OrderItem
 {
-	public Class1()
-	{
-	}
+    public class UpdateOrderItemDto
+    {
+        public int OrderItemId { get; set; }
+
+        public decimal Quantity { get; set; }
+    }
 }
