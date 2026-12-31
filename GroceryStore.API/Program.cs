@@ -11,6 +11,7 @@ using GroceryStore.Core.Services;
 using GroceryStore.Infra.Auth;
 using GroceryStore.Infra.Common;
 using GroceryStore.Infra.Repository;
+using GroceryStore.Infra.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -32,8 +33,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 // Localization (ar.json / en.json)
 builder.Services.AddSingleton<ILocalizationService, JsonLocalizationService>();
 
-// FluentValidation Validators (enable once validators exist in GroceryStore.Core)
-// builder.Services.AddValidatorsFromAssembly(typeof(ApiResponse<>).Assembly);
+// FluentValidation validators
+builder.Services.AddValidatorsFromAssembly(typeof(ApiResponse<>).Assembly);
 
 // JWT Options + Validation on Startup
 builder.Services
@@ -105,6 +106,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IDbContext, DbContext>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IInventoryBatchRepository, InventoryBatchRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();

@@ -16,12 +16,13 @@ public sealed class ProductRepository : IProductRepository
         _dbContext = dbContext;
     }
 
-    public IReadOnlyList<ProductCatalogEntry> GetCatalog(decimal? categoryId = null, string? search = null)
+    public IReadOnlyList<ProductCatalogEntry> GetCatalog(decimal? categoryId = null, string? search = null, bool? isActive = true)
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_category_id", categoryId, DbType.Decimal);
         parameters.Add("p_search", search, DbType.String);
         parameters.Add("p_cursor", new RefCursorParameter());
+        parameters.Add("p_is_active", isActive.HasValue ? (isActive.Value ? 1 : 0) : (int?)null, DbType.Int32);
 
         using var connection = _dbContext.GetConnection;
         return connection.Query("PKG_CATALOG.SP_PRODUCT_GET_CATALOG", parameters,

@@ -155,7 +155,8 @@ CREATE OR REPLACE PACKAGE PKG_CATALOG AS
     PROCEDURE SP_PRODUCT_GET_CATALOG(
         p_category_id IN  NUMBER DEFAULT NULL,
         p_search      IN  VARCHAR2 DEFAULT NULL,
-        p_cursor      OUT SYS_REFCURSOR
+        p_cursor      OUT SYS_REFCURSOR,
+        p_is_active   IN NUMBER DEFAULT 1
     );
     PROCEDURE SP_PRODUCT_GET_BY_ID(p_product_id IN NUMBER, p_cursor OUT SYS_REFCURSOR);
     PROCEDURE SP_PRODUCT_CREATE(
@@ -226,7 +227,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_CATALOG AS
     PROCEDURE SP_PRODUCT_GET_CATALOG(
         p_category_id IN  NUMBER DEFAULT NULL,
         p_search      IN  VARCHAR2 DEFAULT NULL,
-        p_cursor      OUT SYS_REFCURSOR
+        p_cursor      OUT SYS_REFCURSOR,
+        p_is_active   IN NUMBER DEFAULT 1
     ) IS
     BEGIN
         OPEN p_cursor FOR
@@ -250,7 +252,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_CATALOG AS
             FROM PRODUCT p
             JOIN CATEGORY c ON c.CATEGORY_ID = p.CATEGORY_ID
             JOIN UNIT u ON u.UNIT_ID = p.UNIT_ID
-            WHERE p.IS_ACTIVE = 1
+            WHERE (p_is_active IS NULL OR p.IS_ACTIVE = p_is_active)
               AND (p_category_id IS NULL OR p.CATEGORY_ID = p_category_id)
               AND (p_search IS NULL OR LOWER(p.NAME) LIKE '%' || LOWER(TRIM(p_search)) || '%')
             ORDER BY p.PRODUCT_ID DESC;
