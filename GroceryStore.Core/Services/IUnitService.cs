@@ -1,8 +1,20 @@
 ﻿using System;
 
-public class Class1
+using GalaxyTraining.Core.DTOs.Unit;
+using System.Collections.Generic;
+
+namespace GalaxyTraining.Core.Services
 {
-	public Class1()
-	{
-	}
+    public interface IUnitService
+    {
+        List<UnitResponseDto> GetAll();
+
+        UnitResponseDto GetById(int unitId);
+
+        int Create(CreateUnitDto dto);
+
+        int Update(UpdateUnitDto dto);
+
+        int Delete(int unitId);
+    }
 }

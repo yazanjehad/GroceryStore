@@ -1,8 +1,19 @@
 ﻿using System;
+using GalaxyTraining.Core.DTOs.OrderItem;
+using System.Collections.Generic;
 
-public class Class1
+namespace GalaxyTraining.Core.Services
 {
-	public Class1()
-	{
-	}
+    public interface IOrderItemService
+    {
+        List<OrderItemResponseDto> GetByOrderId(int orderId);
+
+        OrderItemResponseDto GetById(int orderItemId);
+
+        int Create(CreateOrderItemDto dto);
+
+        int Update(UpdateOrderItemDto dto);
+
+        int Delete(int orderItemId);
+    }
 }

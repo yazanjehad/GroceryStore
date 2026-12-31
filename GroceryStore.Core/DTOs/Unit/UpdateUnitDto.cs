@@ -1,8 +1,11 @@
 ﻿using System;
 
-public class Class1
+namespace GalaxyTraining.Core.DTOs.Unit
 {
-	public Class1()
-	{
-	}
+    public class UpdateUnitDto
+    {
+        public int UnitId { get; set; }
+
+        public string UnitName { get; set; }
+    }
 }

@@ -1,8 +1,17 @@
-﻿using System;
+﻿using FluentValidation;
+using GalaxyTraining.Core.DTOs.Unit;
 
-public class Class1
+namespace GalaxyTraining.Core.Validators.Unit
 {
-	public Class1()
-	{
-	}
+    public class CreateUnitValidator : AbstractValidator<CreateUnitDto>
+    {
+        public CreateUnitValidator()
+        {
+            RuleFor(x => x.UnitName)
+                .NotEmpty()
+                .WithMessage("unit.name.required")
+                .MaximumLength(50)
+                .WithMessage("unit.name.max_length");
+        }
+    }
 }

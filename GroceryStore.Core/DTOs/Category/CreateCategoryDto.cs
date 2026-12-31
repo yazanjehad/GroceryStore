@@ -1,8 +1,10 @@
 ﻿using System;
-
-public class Class1
+namespace GalaxyTraining.Core.DTOs.Category
 {
-	public Class1()
-	{
-	}
+    public class CreateCategoryDto
+    {
+        public string Name { get; set; }
+
+        public string Description { get; set; }
+    }
 }

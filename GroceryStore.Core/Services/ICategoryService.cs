@@ -1,8 +1,16 @@
-﻿using System;
+﻿using GalaxyTraining.Core.DTOs.Category;
+using System.Collections.Generic;
 
-public class Class1
+namespace GalaxyTraining.Core.Services
 {
-	public Class1()
-	{
-	}
+    public interface ICategoryService
+    {
+        List<CategoryDto> GetAllCategories();
+
+        int CreateCategory(CreateCategoryDto dto);
+
+        int UpdateCategory(UpdateCategoryDto dto);
+
+        int DeleteCategory(int categoryId);
+    }
 }
