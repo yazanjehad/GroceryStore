@@ -16,6 +16,19 @@ public sealed class OrderRepository : IOrderRepository
         _dbContext = dbContext;
     }
 
+    public Order? GetById(decimal orderId)
+    {
+        const string sql = """
+            SELECT ORDER_ID AS OrderId, USER_ID AS UserId, CUSTOMER_NAME AS CustomerName,
+                   CUSTOMER_PHONE AS CustomerPhone, DELIVERY_ADDRESS AS DeliveryAddress,
+                   PAYMENT_METHOD AS PaymentMethod, STATUS, TOTAL_AMOUNT AS TotalAmount, CREATED_AT AS CreatedAt
+            FROM ORDERS WHERE ORDER_ID = :orderId
+            """;
+
+        using var connection = _dbContext.GetConnection;
+        return connection.QuerySingleOrDefault<Order>(sql, new { orderId });
+    }
+
     public decimal Create(Order order)
     {
         if (order.Orderitems.Count == 0)

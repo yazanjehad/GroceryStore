@@ -566,7 +566,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_ORDERS AS
         v_target_status  VARCHAR2(30) := UPPER(TRIM(p_new_status));
         v_restock_batch  NUMBER;
     BEGIN
-        SELECT STATUS INTO v_current_status FROM ORDERS WHERE ORDER_ID = p_order_id FOR UPDATE;
+        BEGIN
+            SELECT STATUS INTO v_current_status FROM ORDERS WHERE ORDER_ID = p_order_id FOR UPDATE;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                p_rows := 0;
+                RETURN;
+        END;
 
         IF v_current_status = 'CANCELLED' THEN
             RAISE_APPLICATION_ERROR(-20031, 'ERR_ORDER_ALREADY_CANCELLED');
@@ -574,6 +580,14 @@ CREATE OR REPLACE PACKAGE BODY PKG_ORDERS AS
 
         IF v_current_status = 'DELIVERED' AND v_target_status = 'CANCELLED' THEN
             RAISE_APPLICATION_ERROR(-20032, 'ERR_CANNOT_CANCEL_DELIVERED');
+        END IF;
+
+        IF v_target_status IS NULL OR NOT (
+            (v_current_status = 'PENDING' AND v_target_status IN ('CONFIRMED', 'CANCELLED'))
+            OR (v_current_status = 'CONFIRMED' AND v_target_status IN ('SHIPPED', 'CANCELLED'))
+            OR (v_current_status = 'SHIPPED' AND v_target_status IN ('DELIVERED', 'CANCELLED'))
+        ) THEN
+            RAISE_APPLICATION_ERROR(-20033, 'ERR_INVALID_ORDER_STATUS');
         END IF;
 
         IF v_target_status = 'CANCELLED' THEN

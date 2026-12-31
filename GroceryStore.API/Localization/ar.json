@@ -1,4 +1,4 @@
-﻿{
+{
   "common": {
     "success": "تمت العملية بنجاح.",
     "validation_failed": "فشل التحقق من صحة البيانات.",
@@ -25,6 +25,7 @@
     "ERR_INSUFFICIENT_STOCK": "الكمية المتوفرة والصالحة في المخزون غير كافية.",
     "ERR_PRODUCT_INACTIVE": "المنتج غير مفعل.",
     "ERR_ORDER_ALREADY_CANCELLED": "الطلب ملغي مسبقاً.",
+    "ERR_INVALID_ORDER_STATUS": "لا يمكن تغيير الطلب إلى هذه الحالة.",
     "ERR_CANNOT_CANCEL_DELIVERED": "لا يمكن إلغاء طلب تم توصيله."
   }
 }
