@@ -9,23 +9,25 @@ public sealed class RegisterValidator : AbstractValidator<RegisterDto>
     public RegisterValidator()
     {
         RuleFor(x => x.FullName)
-            .NotEmpty().WithMessage("common.validation_failed")
-            .MaximumLength(120).WithMessage("common.validation_failed");
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage("validation.full_name_required")
+            .MaximumLength(120).WithMessage("validation.full_name_max_length");
 
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("common.validation_failed")
-            .MaximumLength(150).WithMessage("common.validation_failed")
-            .EmailAddress().WithMessage("common.validation_failed");
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage("validation.email_required")
+            .MaximumLength(150).WithMessage("validation.email_max_length")
+            .EmailAddress().WithMessage("validation.email_invalid");
 
         RuleFor(x => x.Password)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("common.validation_failed")
-            .MinimumLength(8).WithMessage("common.validation_failed")
+            .NotEmpty().WithMessage("validation.password_required")
+            .MinimumLength(8).WithMessage("validation.password_min_length")
             .Must(password => Encoding.UTF8.GetByteCount(password) <= 72)
-            .WithMessage("common.validation_failed");
+            .WithMessage("validation.password_max_bytes");
 
         RuleFor(x => x.Phone)
-            .MaximumLength(30).WithMessage("common.validation_failed")
+            .MaximumLength(30).WithMessage("validation.phone_max_length")
             .When(x => !string.IsNullOrWhiteSpace(x.Phone));
     }
 }
@@ -35,14 +37,15 @@ public sealed class LoginValidator : AbstractValidator<LoginDto>
     public LoginValidator()
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("common.validation_failed")
-            .MaximumLength(150).WithMessage("common.validation_failed")
-            .EmailAddress().WithMessage("common.validation_failed");
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage("validation.email_required")
+            .MaximumLength(150).WithMessage("validation.email_max_length")
+            .EmailAddress().WithMessage("validation.email_invalid");
 
         RuleFor(x => x.Password)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("common.validation_failed")
+            .NotEmpty().WithMessage("validation.password_required")
             .Must(password => Encoding.UTF8.GetByteCount(password) <= 72)
-            .WithMessage("common.validation_failed");
+            .WithMessage("validation.password_max_bytes");
     }
 }

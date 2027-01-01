@@ -7,6 +7,17 @@
     "not_found": "Requested resource was not found.",
     "unexpected_error": "An unexpected error occurred."
   },
+  "validation": {
+    "full_name_required": "Full name is required.",
+    "full_name_max_length": "Full name must not exceed 120 characters.",
+    "email_required": "Email is required.",
+    "email_invalid": "Invalid email format.",
+    "email_max_length": "Email must not exceed 150 characters.",
+    "password_required": "Password is required.",
+    "password_min_length": "Password must be at least 8 characters long.",
+    "password_max_bytes": "Password exceeds the maximum allowed limit (72 bytes).",
+    "phone_max_length": "Phone number must not exceed 30 characters."
+  },
   "auth": {
     "invalid_credentials": "Invalid email or password.",
     "account_inactive": "Account is inactive.",

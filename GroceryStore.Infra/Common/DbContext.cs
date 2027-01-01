@@ -11,8 +11,8 @@ public sealed class DbContext : IDbContext
 
     public DbContext(IConfiguration configuration)
     {
-        _connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Missing connection string: DefaultConnection");
+        _connectionString = configuration.GetConnectionString("DBConnectionString")
+            ?? throw new InvalidOperationException("Missing connection string: DBConnectionString");
     }
 
     public DbConnection GetConnection
