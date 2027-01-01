@@ -27,12 +27,14 @@ public sealed partial class GlobalExceptionMiddleware(
             logger.LogError(ex, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
 
             var (statusCode, messageKey) = MapException(ex);
+            var message = ResolveLocalizedMessage(messageKey);
+
             var response = ApiResponse<object>.Fail(
                 messageKey: messageKey,
-                message: localization.GetMessage(messageKey));
+                message: message);
 
             context.Response.StatusCode = (int)statusCode;
-            context.Response.ContentType = "application/json";
+            context.Response.ContentType = "application/json; charset=utf-8";
             await context.Response.WriteAsJsonAsync(response);
         }
         finally
@@ -40,6 +42,20 @@ public sealed partial class GlobalExceptionMiddleware(
             CultureInfo.CurrentCulture = previousCulture;
             CultureInfo.CurrentUICulture = previousUiCulture;
         }
+    }
+
+    private string ResolveLocalizedMessage(string messageKey)
+    {
+        var localized = localization.GetMessage(messageKey);
+
+        // إذا رجّع القاموس نفس المفتاح يعني المفتاح غير معرّف في ملف اللغة
+        if (string.IsNullOrWhiteSpace(localized) ||
+            string.Equals(localized, messageKey, StringComparison.Ordinal))
+        {
+            return localization.GetMessage("common.unexpected_error");
+        }
+
+        return localized;
     }
 
     private static void ApplyRequestCulture(HttpContext context)
