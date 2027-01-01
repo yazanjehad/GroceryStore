@@ -1,18 +1,12 @@
-﻿using System;
-using GroceryStore.Core.DTOs.Unit;
+﻿using GroceryStore.Core.DTOs.Unit;
 
-namespace GroceryStore.Core.Services
+namespace GroceryStore.Core.Services;
+
+public interface IUnitService
 {
-    public interface IUnitService
-    {
-        List<UnitResponseDto> GetAll();
-
-        UnitResponseDto GetById(int unitId);
-
-        int Create(CreateUnitDto dto);
-
-        int Update(UpdateUnitDto dto);
-
-        int Delete(int unitId);
-    }
+    IReadOnlyList<UnitResponseDto> GetAll();
+    UnitResponseDto GetById(int unitId);
+    UnitResponseDto Create(CreateUnitDto input);
+    void Update(int unitId, UpdateUnitDto input);
+    void Delete(int unitId);
 }

@@ -20,7 +20,10 @@
     "category_id_invalid": "Invalid category ID.",
     "category_name_required": "Category name is required.",
     "category_name_max_length": "Category name cannot exceed 100 characters.",
-    "category_description_max_length": "Description cannot exceed 400 characters."
+    "category_description_max_length": "Description cannot exceed 400 characters.",
+    "unit_id_invalid": "Invalid unit ID.",
+    "unit_name_required": "Unit name is required.",
+    "unit_name_max_length": "Unit name cannot exceed 50 characters."
   },
   "auth": {
     "invalid_credentials": "Invalid email or password.",
@@ -49,6 +52,7 @@
     "ERR_ORDER_ALREADY_CANCELLED": "Order is already cancelled.",
     "ERR_INVALID_ORDER_STATUS": "Invalid order status transition.",
     "ERR_CANNOT_CANCEL_DELIVERED": "Delivered orders cannot be cancelled.",
-    "ERR_BUILTIN_ROLE_PROTECTED": "Built-in roles cannot be modified or replaced."
+    "ERR_BUILTIN_ROLE_PROTECTED": "Built-in roles cannot be modified or replaced.",
+    "ERR_UNIT_IN_USE": "Unit cannot be deleted because it is referenced by products."
   }
 }
