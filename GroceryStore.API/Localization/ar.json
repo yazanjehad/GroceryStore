@@ -22,7 +22,10 @@
     "category_id_invalid": "معرف التصنيف غير صالح.",
     "category_name_required": "اسم التصنيف مطلوب.",
     "category_name_max_length": "اسم التصنيف يجب ألا يتجاوز 100 حرف.",
-    "category_description_max_length": "الوصف يجب ألا يتجاوز 400 حرف."
+    "category_description_max_length": "الوصف يجب ألا يتجاوز 400 حرف.",
+    "unit_id_invalid": "معرف الوحدة غير صالح.",
+    "unit_name_required": "اسم الوحدة مطلوب.",
+    "unit_name_max_length": "اسم الوحدة يجب ألا يتجاوز 50 حرفاً."
   },
   "auth": {
     "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
@@ -51,6 +54,7 @@
     "ERR_ORDER_ALREADY_CANCELLED": "الطلب ملغى مسبقاً.",
     "ERR_INVALID_ORDER_STATUS": "انتقال حالة الطلب غير صالح.",
     "ERR_CANNOT_CANCEL_DELIVERED": "لا يمكن إلغاء الطلبات التي تم توصيلها.",
-    "ERR_BUILTIN_ROLE_PROTECTED": "لا يمكن تعديل أو استبدال الأدوار الأساسية."
+    "ERR_BUILTIN_ROLE_PROTECTED": "لا يمكن تعديل أو استبدال الأدوار الأساسية.",
+    "ERR_UNIT_IN_USE": "لا يمكن حذف الوحدة لارتباطها بمنتجات."
   }
 }

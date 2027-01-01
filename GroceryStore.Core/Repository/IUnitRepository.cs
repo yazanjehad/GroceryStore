@@ -1,17 +1,12 @@
 using GroceryStore.Core.Models;
-using System.Collections.Generic;
 
+namespace GroceryStore.Core.Repository;
 
-namespace GroceryStore.Core.Repository
+public interface IUnitRepository
 {
-    public interface IUnitRepository
-    {
-        List<Unit> GetAllUnits();
-
-        int CreateUnit(Unit unit);
-
-        int UpdateUnit(Unit unit);
-
-        int DeleteUnit(int unitId);
-    }
+    IReadOnlyList<Unit> GetAll();
+    Unit? GetById(int unitId);
+    int Create(string unitName);
+    int Update(int unitId, string unitName);
+    int Delete(int unitId);
 }
