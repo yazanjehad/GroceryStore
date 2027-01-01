@@ -7,44 +7,43 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace GroceryStore.Infra.Repository;
 
-public sealed class OrderItemRepository : IOrderItemRepository
+public sealed class OrderItemRepository(IDbContext dbContext) : IOrderItemRepository
 {
-    private readonly IDbContext _dbContext;
-
-    public OrderItemRepository(IDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
-    public List<Orderitem> GetOrderItems(int orderId)
+    public IReadOnlyList<Orderitem> GetOrderItems(int orderId)
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_order_id", orderId, DbType.Int32);
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var rows = connection.Query(
             "PKG_ORDERS.SP_ORDER_GET_ITEMS",
             parameters,
             commandType: CommandType.StoredProcedure);
 
         return rows.Cast<IDictionary<string, object?>>()
-            .Select(row => new Orderitem
-            {
-                OrderItemId = Convert.ToInt32(row["ORDER_ITEM_ID"]),
-                OrderId = Convert.ToInt32(row["ORDER_ID"]),
-                ProductId = Convert.ToInt32(row["PRODUCT_ID"]),
-                Quantity = Convert.ToDecimal(row["QUANTITY"]),
-                UnitPrice = row.TryGetValue("UNIT_PRICE", out var unitPrice) && unitPrice is not null
-                    ? Convert.ToDecimal(unitPrice)
-                    : 0m
-            })
+            .Select(MapOrderItem)
             .ToList();
+    }
+
+    public Orderitem? GetOrderItemById(int orderItemId)
+    {
+        using var connection = OpenConnection();
+        var row = connection.QuerySingleOrDefault(
+            """
+            SELECT oi.ORDER_ITEM_ID, oi.ORDER_ID, oi.PRODUCT_ID, p.NAME AS PRODUCT_NAME, oi.QUANTITY, oi.UNIT_PRICE
+            FROM ORDERITEM oi
+            JOIN PRODUCT p ON p.PRODUCT_ID = oi.PRODUCT_ID
+            WHERE oi.ORDER_ITEM_ID = :orderItemId
+            """,
+            new { orderItemId });
+
+        return row is IDictionary<string, object?> dict ? MapOrderItem(dict) : null;
     }
 
     public int CreateOrderItem(int orderId, int productId, decimal quantity)
     {
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
         var parameters = new DynamicParameters();
@@ -79,7 +78,7 @@ public sealed class OrderItemRepository : IOrderItemRepository
         parameters.Add("p_quantity", quantity, DbType.Decimal);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
         connection.Execute(
@@ -99,7 +98,7 @@ public sealed class OrderItemRepository : IOrderItemRepository
         parameters.Add("p_order_item_id", orderItemId, DbType.Int32);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
         connection.Execute(
@@ -112,6 +111,28 @@ public sealed class OrderItemRepository : IOrderItemRepository
         transaction.Commit();
         return affectedRows;
     }
+
+    private IDbConnection OpenConnection()
+    {
+        var connection = dbContext.GetConnection;
+        if (connection.State != ConnectionState.Open)
+            connection.Open();
+        return connection;
+    }
+
+    private static Orderitem MapOrderItem(IDictionary<string, object?> row) => new()
+    {
+        OrderItemId = Convert.ToInt32(row["ORDER_ITEM_ID"]),
+        OrderId = Convert.ToInt32(row["ORDER_ID"]),
+        ProductId = Convert.ToInt32(row["PRODUCT_ID"]),
+        ProductName = row.TryGetValue("PRODUCT_NAME", out var name) && name is not null and not DBNull
+            ? Convert.ToString(name) ?? string.Empty
+            : string.Empty,
+        Quantity = Convert.ToDecimal(row["QUANTITY"]),
+        UnitPrice = row.TryGetValue("UNIT_PRICE", out var unitPrice) && unitPrice is not null and not DBNull
+            ? Convert.ToDecimal(unitPrice)
+            : 0m
+    };
 
     private sealed class RefCursorParameter : SqlMapper.ICustomQueryParameter
     {

@@ -25,12 +25,18 @@
     "category_description_max_length": "الوصف يجب ألا يتجاوز 400 حرف.",
     "unit_id_invalid": "معرف الوحدة غير صالح.",
     "unit_name_required": "اسم الوحدة مطلوب.",
-    "unit_name_max_length": "اسم الوحدة يجب ألا يتجاوز 50 حرفاً."
+    "unit_name_max_length": "اسم الوحدة يجب ألا يتجاوز 50 حرفاً.",
+    "order_id_invalid": "معرف الطلب غير صالح.",
+    "product_id_invalid": "معرف المنتج غير صالح.",
+    "order_item_id_invalid": "معرف عنصر الطلب غير صالح."
   },
   "auth": {
     "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     "account_inactive": "الحساب غير مفعل.",
     "token_expired": "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى."
+  },
+  "orders": {
+    "cannot_modify": "لا يمكن تعديل عناصر طلب ملغى أو تم توصيله."
   },
   "roles": {
     "builtin_cannot_rename": "لا يمكن إعادة تسمية الأدوار الأساسية.",

@@ -23,12 +23,18 @@
     "category_description_max_length": "Description cannot exceed 400 characters.",
     "unit_id_invalid": "Invalid unit ID.",
     "unit_name_required": "Unit name is required.",
-    "unit_name_max_length": "Unit name cannot exceed 50 characters."
+    "unit_name_max_length": "Unit name cannot exceed 50 characters.",
+    "order_id_invalid": "Invalid order ID.",
+    "product_id_invalid": "Invalid product ID.",
+    "order_item_id_invalid": "Invalid order item ID."
   },
   "auth": {
     "invalid_credentials": "Invalid email or password.",
     "account_inactive": "Account is inactive.",
     "token_expired": "Session expired, please log in again."
+  },
+  "orders": {
+    "cannot_modify": "Items of a cancelled or delivered order cannot be modified."
   },
   "roles": {
     "builtin_cannot_rename": "Built-in roles cannot be renamed.",
