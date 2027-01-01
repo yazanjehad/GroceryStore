@@ -16,12 +16,18 @@
     "password_required": "كلمة المرور مطلوبة.",
     "password_min_length": "كلمة المرور يجب أن لا تقل عن 8 أحرف.",
     "password_max_bytes": "كلمة المرور تتجاوز الحد المسموح به (72 بايت).",
-    "phone_max_length": "رقم الهاتف يجب ألا يتجاوز 30 حرفاً."
+    "phone_max_length": "رقم الهاتف يجب ألا يتجاوز 30 حرفاً.",
+    "role_name_required": "اسم الدور مطلوب.",
+    "role_name_max_length": "اسم الدور يجب ألا يتجاوز 50 حرفاً."
   },
   "auth": {
     "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     "account_inactive": "الحساب غير مفعل.",
     "token_expired": "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى."
+  },
+  "roles": {
+    "builtin_cannot_rename": "لا يمكن إعادة تسمية الأدوار الأساسية.",
+    "builtin_cannot_delete": "لا يمكن حذف الأدوار الأساسية."
   },
   "errors": {
     "ERR_ROLE_EXISTS": "الدور موجود مسبقاً.",
@@ -37,6 +43,7 @@
     "ERR_PRODUCT_INACTIVE": "المنتج غير مفعل.",
     "ERR_ORDER_ALREADY_CANCELLED": "الطلب ملغى مسبقاً.",
     "ERR_INVALID_ORDER_STATUS": "انتقال حالة الطلب غير صالح.",
-    "ERR_CANNOT_CANCEL_DELIVERED": "لا يمكن إلغاء الطلبات التي تم توصيلها."
+    "ERR_CANNOT_CANCEL_DELIVERED": "لا يمكن إلغاء الطلبات التي تم توصيلها.",
+    "ERR_BUILTIN_ROLE_PROTECTED": "لا يمكن تعديل أو استبدال الأدوار الأساسية."  
   }
 }
