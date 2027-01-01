@@ -18,6 +18,8 @@ public sealed partial class GlobalExceptionMiddleware(
         "categories.",
         "units.",
         "orders.",
+        "products.",
+        "inventory.",
         "validation."
     ];
 
