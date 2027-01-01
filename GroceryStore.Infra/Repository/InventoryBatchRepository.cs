@@ -7,22 +7,15 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace GroceryStore.Infra.Repository;
 
-public sealed class InventoryBatchRepository : IInventoryBatchRepository
+public sealed class InventoryBatchRepository(IDbContext dbContext) : IInventoryBatchRepository
 {
-    private readonly IDbContext _dbContext;
-
-    public InventoryBatchRepository(IDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public IReadOnlyList<Inventorybatch> GetByProduct(decimal productId)
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_product_id", productId, DbType.Decimal);
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var rows = connection.Query("PKG_INVENTORY.SP_BATCH_GET_BY_PRODUCT", parameters,
             commandType: CommandType.StoredProcedure);
 
@@ -31,10 +24,10 @@ public sealed class InventoryBatchRepository : IInventoryBatchRepository
             {
                 BatchId = Convert.ToDecimal(row["BATCH_ID"]),
                 ProductId = Convert.ToDecimal(row["PRODUCT_ID"]),
-                BatchCode = (string)row["BATCH_CODE"]!,
-                Quantity = Convert.ToDecimal(row["QUANTITY"]),
-                ExpiryDate = (DateTime?)row["EXPIRY_DATE"],
-                ReceivedAt = (DateTime)row["RECEIVED_AT"]!
+                BatchCode = Convert.ToString(row["BATCH_CODE"]) ?? string.Empty,
+                Quantity = row["QUANTITY"] is { } qty and not DBNull ? Convert.ToDecimal(qty) : 0m,
+                ExpiryDate = row["EXPIRY_DATE"] is { } exp and not DBNull ? Convert.ToDateTime(exp) : null,
+                ReceivedAt = row["RECEIVED_AT"] is { } rec and not DBNull ? Convert.ToDateTime(rec) : DateTime.MinValue
             })
             .ToList();
     }
@@ -47,7 +40,7 @@ public sealed class InventoryBatchRepository : IInventoryBatchRepository
             FROM INVENTORYBATCH WHERE BATCH_ID = :batchId
             """;
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         return connection.QuerySingleOrDefault<Inventorybatch>(sql, new { batchId });
     }
 
@@ -60,13 +53,22 @@ public sealed class InventoryBatchRepository : IInventoryBatchRepository
         parameters.Add("p_expiry_date", batch.ExpiryDate, DbType.Date);
         parameters.Add("p_batch_id", dbType: DbType.Decimal, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
-        connection.Execute("PKG_INVENTORY.SP_BATCH_ADD", parameters, transaction,
-            commandType: CommandType.StoredProcedure);
-        var batchId = parameters.Get<decimal>("p_batch_id");
-        transaction.Commit();
-        return batchId;
+
+        try
+        {
+            connection.Execute("PKG_INVENTORY.SP_BATCH_ADD", parameters, transaction,
+                commandType: CommandType.StoredProcedure);
+            var batchId = parameters.Get<decimal>("p_batch_id");
+            transaction.Commit();
+            return batchId;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public int Update(Inventorybatch batch)
@@ -91,12 +93,29 @@ public sealed class InventoryBatchRepository : IInventoryBatchRepository
     {
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
-        connection.Execute(procedure, parameters, transaction, commandType: CommandType.StoredProcedure);
-        var affectedRows = parameters.Get<int>("p_rows");
-        transaction.Commit();
-        return affectedRows;
+
+        try
+        {
+            connection.Execute(procedure, parameters, transaction, commandType: CommandType.StoredProcedure);
+            var affectedRows = parameters.Get<int>("p_rows");
+            transaction.Commit();
+            return affectedRows;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    private IDbConnection OpenConnection()
+    {
+        var connection = dbContext.GetConnection;
+        if (connection.State != ConnectionState.Open)
+            connection.Open();
+        return connection;
     }
 
     private sealed class RefCursorParameter : SqlMapper.ICustomQueryParameter
