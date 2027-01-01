@@ -1,9 +1,7 @@
 ﻿using System;
+using GroceryStore.Core.DTOs.Unit;
 
-using GalaxyTraining.Core.DTOs.Unit;
-using System.Collections.Generic;
-
-namespace GalaxyTraining.Core.Services
+namespace GroceryStore.Core.Services
 {
     public interface IUnitService
     {

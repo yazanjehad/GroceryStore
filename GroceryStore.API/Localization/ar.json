@@ -18,7 +18,11 @@
     "password_max_bytes": "كلمة المرور تتجاوز الحد المسموح به (72 بايت).",
     "phone_max_length": "رقم الهاتف يجب ألا يتجاوز 30 حرفاً.",
     "role_name_required": "اسم الدور مطلوب.",
-    "role_name_max_length": "اسم الدور يجب ألا يتجاوز 50 حرفاً."
+    "role_name_max_length": "اسم الدور يجب ألا يتجاوز 50 حرفاً.",
+    "category_id_invalid": "معرف التصنيف غير صالح.",
+    "category_name_required": "اسم التصنيف مطلوب.",
+    "category_name_max_length": "اسم التصنيف يجب ألا يتجاوز 100 حرف.",
+    "category_description_max_length": "الوصف يجب ألا يتجاوز 400 حرف."
   },
   "auth": {
     "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
@@ -28,6 +32,9 @@
   "roles": {
     "builtin_cannot_rename": "لا يمكن إعادة تسمية الأدوار الأساسية.",
     "builtin_cannot_delete": "لا يمكن حذف الأدوار الأساسية."
+  },
+  "categories": {
+    "in_use": "لا يمكن حذف التصنيف لارتباطه بمنتجات."
   },
   "errors": {
     "ERR_ROLE_EXISTS": "الدور موجود مسبقاً.",
@@ -44,6 +51,6 @@
     "ERR_ORDER_ALREADY_CANCELLED": "الطلب ملغى مسبقاً.",
     "ERR_INVALID_ORDER_STATUS": "انتقال حالة الطلب غير صالح.",
     "ERR_CANNOT_CANCEL_DELIVERED": "لا يمكن إلغاء الطلبات التي تم توصيلها.",
-    "ERR_BUILTIN_ROLE_PROTECTED": "لا يمكن تعديل أو استبدال الأدوار الأساسية."  
+    "ERR_BUILTIN_ROLE_PROTECTED": "لا يمكن تعديل أو استبدال الأدوار الأساسية."
   }
 }

@@ -16,12 +16,23 @@
     "password_required": "Password is required.",
     "password_min_length": "Password must be at least 8 characters long.",
     "password_max_bytes": "Password exceeds the maximum allowed limit (72 bytes).",
-    "phone_max_length": "Phone number must not exceed 30 characters."
+    "phone_max_length": "Phone number must not exceed 30 characters.",
+    "category_id_invalid": "Invalid category ID.",
+    "category_name_required": "Category name is required.",
+    "category_name_max_length": "Category name cannot exceed 100 characters.",
+    "category_description_max_length": "Description cannot exceed 400 characters."
   },
   "auth": {
     "invalid_credentials": "Invalid email or password.",
     "account_inactive": "Account is inactive.",
     "token_expired": "Session expired, please log in again."
+  },
+  "roles": {
+    "builtin_cannot_rename": "Built-in roles cannot be renamed.",
+    "builtin_cannot_delete": "Built-in roles cannot be deleted."
+  },
+  "categories": {
+    "in_use": "Category cannot be deleted because it is referenced by products."
   },
   "errors": {
     "ERR_ROLE_EXISTS": "Role already exists.",

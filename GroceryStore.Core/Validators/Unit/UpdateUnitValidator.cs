@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using GalaxyTraining.Core.DTOs.Unit;
+using GroceryStore.Core.DTOs.Unit;
 
-namespace GalaxyTraining.Core.Validators.Unit
+namespace GroceryStore.Core.Validators.Unit
 {
     public class UpdateUnitValidator : AbstractValidator<UpdateUnitDto>
     {

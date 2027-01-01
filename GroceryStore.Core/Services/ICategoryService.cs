@@ -1,16 +1,12 @@
-﻿using GalaxyTraining.Core.DTOs.Category;
-using System.Collections.Generic;
+﻿using GroceryStore.Core.DTOs.Category;
 
-namespace GalaxyTraining.Core.Services
+namespace GroceryStore.Core.Services;
+
+public interface ICategoryService
 {
-    public interface ICategoryService
-    {
-        List<CategoryDto> GetAllCategories();
-
-        int CreateCategory(CreateCategoryDto dto);
-
-        int UpdateCategory(UpdateCategoryDto dto);
-
-        int DeleteCategory(int categoryId);
-    }
+    IReadOnlyList<CategoryDto> GetAll();
+    CategoryDto GetById(int categoryId);
+    CategoryDto Create(CreateCategoryDto input);
+    void Update(int categoryId, UpdateCategoryDto input);
+    void Delete(int categoryId);
 }

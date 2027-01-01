@@ -7,95 +7,104 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace GroceryStore.Infra.Repository;
 
-public sealed class CategoryRepository : ICategoryRepository
+public sealed class CategoryRepository(IDbContext dbContext) : ICategoryRepository
 {
-    private readonly IDbContext _dbContext;
-
-    public CategoryRepository(IDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
-    public List<Category> GetAllCategories()
+    public IReadOnlyList<Category> GetAll()
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var rows = connection.Query(
             "PKG_CATALOG.SP_CATEGORY_GET_ALL",
             parameters,
             commandType: CommandType.StoredProcedure);
 
         return rows.Cast<IDictionary<string, object?>>()
-            .Select(row => new Category
-            {
-                CategoryId = Convert.ToInt32(row["CATEGORY_ID"]),
-                Name = (string)row["NAME"]!,
-                Description = row["DESCRIPTION"] as string
-            })
+            .Select(MapCategory)
             .ToList();
     }
 
-    public int CreateCategory(Category category)
+    public Category? GetById(int categoryId) =>
+        GetAll().FirstOrDefault(c => c.CategoryId == categoryId);
+
+    public int Create(string name, string? description)
     {
         var parameters = new DynamicParameters();
-        parameters.Add("p_name", category.Name, DbType.String);
-        parameters.Add("p_description", category.Description, DbType.String);
+        parameters.Add("p_name", name, DbType.String);
+        parameters.Add("p_description", description, DbType.String);
         parameters.Add("p_category_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
+
         connection.Execute(
             "PKG_CATALOG.SP_CATEGORY_CREATE",
             parameters,
             transaction,
             commandType: CommandType.StoredProcedure);
 
-        var categoryId = parameters.Get<int>("p_category_id");
+        var id = parameters.Get<int>("p_category_id");
         transaction.Commit();
-        return categoryId;
+        return id;
     }
 
-    public int UpdateCategory(Category category)
+    public int Update(int categoryId, string name, string? description)
     {
         var parameters = new DynamicParameters();
-        parameters.Add("p_category_id", category.CategoryId, DbType.Int32);
-        parameters.Add("p_name", category.Name, DbType.String);
-        parameters.Add("p_description", category.Description, DbType.String);
+        parameters.Add("p_category_id", categoryId, DbType.Int32);
+        parameters.Add("p_name", name, DbType.String);
+        parameters.Add("p_description", description, DbType.String);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
+
         connection.Execute(
             "PKG_CATALOG.SP_CATEGORY_UPDATE",
             parameters,
             transaction,
             commandType: CommandType.StoredProcedure);
 
-        var affectedRows = parameters.Get<int>("p_rows");
+        var rows = parameters.Get<int>("p_rows");
         transaction.Commit();
-        return affectedRows;
+        return rows;
     }
 
-    public int DeleteCategory(int categoryId)
+    public int Delete(int categoryId)
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_category_id", categoryId, DbType.Int32);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
+
         connection.Execute(
             "PKG_CATALOG.SP_CATEGORY_DELETE",
             parameters,
             transaction,
             commandType: CommandType.StoredProcedure);
 
-        var affectedRows = parameters.Get<int>("p_rows");
+        var rows = parameters.Get<int>("p_rows");
         transaction.Commit();
-        return affectedRows;
+        return rows;
     }
+
+    private IDbConnection OpenConnection()
+    {
+        var connection = dbContext.GetConnection;
+        if (connection.State != ConnectionState.Open)
+            connection.Open();
+        return connection;
+    }
+
+    private static Category MapCategory(IDictionary<string, object?> row) => new()
+    {
+        CategoryId = Convert.ToInt32(row["CATEGORY_ID"]),
+        Name = Convert.ToString(row["NAME"]) ?? string.Empty,
+        Description = row["DESCRIPTION"] is null or DBNull ? null : Convert.ToString(row["DESCRIPTION"])
+    };
 
     private sealed class RefCursorParameter : SqlMapper.ICustomQueryParameter
     {

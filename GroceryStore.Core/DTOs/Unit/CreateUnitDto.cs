@@ -1,5 +1,5 @@
 ﻿using System;
-namespace GalaxyTraining.Core.DTOs.Unit
+namespace GroceryStore.Core.DTOs.Unit
 {
     public class CreateUnitDto
     {
