@@ -1,4 +1,4 @@
-using GroceryStore.Core.DTOs;
+using GroceryStore.Core.DTOs.Product;
 using GroceryStore.Core.Models;
 using GroceryStore.Core.Repository;
 using GroceryStore.Core.Services;

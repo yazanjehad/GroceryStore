@@ -1,4 +1,4 @@
-using GroceryStore.Core.DTOs;
+using GroceryStore.Core.DTOs.InventoryBatch;
 
 namespace GroceryStore.Core.Services;
 

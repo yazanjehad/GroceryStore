@@ -1,7 +1,7 @@
 using FluentValidation;
-using GroceryStore.Core.DTOs;
+using GroceryStore.Core.DTOs.Product;
 
-namespace GroceryStore.Core.Validators;
+namespace GroceryStore.Core.Validators.Product;
 
 public sealed class CreateProductValidator : AbstractValidator<CreateProductDto>
 {

@@ -2,7 +2,7 @@ using System.Text;
 using FluentValidation;
 using GroceryStore.Core.DTOs.Auth;
 
-namespace GroceryStore.Core.Validators;
+namespace GroceryStore.Core.Validators.Auth;
 
 public sealed class RegisterValidator : AbstractValidator<RegisterDto>
 {

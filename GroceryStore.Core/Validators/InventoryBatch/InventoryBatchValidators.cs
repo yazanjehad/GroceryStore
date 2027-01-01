@@ -1,7 +1,7 @@
 using FluentValidation;
-using GroceryStore.Core.DTOs;
+using GroceryStore.Core.DTOs.InventoryBatch;
 
-namespace GroceryStore.Core.Validators;
+namespace GroceryStore.Core.Validators.InventoryBatch;
 
 public sealed class CreateInventoryBatchValidator : AbstractValidator<CreateInventoryBatchDto>
 {

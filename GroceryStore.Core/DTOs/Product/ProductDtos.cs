@@ -1,4 +1,4 @@
-namespace GroceryStore.Core.DTOs;
+namespace GroceryStore.Core.DTOs.Product;
 
 public record CreateProductDto(decimal CategoryId, decimal UnitId, string Name, string? Description, decimal Price, string? ImageUrl);
 public sealed record UpdateProductDto(decimal CategoryId, decimal UnitId, string Name, string? Description, decimal Price, string? ImageUrl, bool IsActive)
