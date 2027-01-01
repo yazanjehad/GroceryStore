@@ -7,21 +7,14 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace GroceryStore.Infra.Repository;
 
-public sealed class LoginRepository : ILoginRepository
+public sealed class LoginRepository(IDbContext dbContext) : ILoginRepository
 {
-    private readonly IDbContext _dbContext;
-
-    public LoginRepository(IDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public List<Login> GetAll()
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var rows = connection.Query(
             "PKG_AUTH_ROLE.SP_USER_GET_ALL",
             parameters,
@@ -38,7 +31,7 @@ public sealed class LoginRepository : ILoginRepository
         parameters.Add("p_user_id", userId, DbType.Int32);
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var row = (IDictionary<string, object?>?)connection.QuerySingleOrDefault(
             "PKG_AUTH_ROLE.SP_USER_GET_BY_ID",
             parameters,
@@ -53,7 +46,7 @@ public sealed class LoginRepository : ILoginRepository
         parameters.Add("p_email", email, DbType.String);
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var row = (IDictionary<string, object?>?)connection.QuerySingleOrDefault(
             "PKG_AUTH_ROLE.SP_USER_GET_BY_EMAIL",
             parameters,
@@ -72,18 +65,26 @@ public sealed class LoginRepository : ILoginRepository
         parameters.Add("p_phone", phone, DbType.String);
         parameters.Add("p_user_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
-        connection.Execute(
-            "PKG_AUTH_ROLE.SP_USER_REGISTER",
-            parameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
+        try
+        {
+            connection.Execute(
+                "PKG_AUTH_ROLE.SP_USER_REGISTER",
+                parameters,
+                transaction,
+                commandType: CommandType.StoredProcedure);
 
-        var userId = parameters.Get<int>("p_user_id");
-        transaction.Commit();
-        return userId;
+            var userId = parameters.Get<int>("p_user_id");
+            transaction.Commit();
+            return userId;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public int SetActive(int userId, bool isActive)
@@ -93,18 +94,26 @@ public sealed class LoginRepository : ILoginRepository
         parameters.Add("p_is_active", isActive ? 1 : 0, DbType.Int32);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
-        connection.Execute(
-            "PKG_AUTH_ROLE.SP_USER_SET_ACTIVE",
-            parameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
+        try
+        {
+            connection.Execute(
+                "PKG_AUTH_ROLE.SP_USER_SET_ACTIVE",
+                parameters,
+                transaction,
+                commandType: CommandType.StoredProcedure);
 
-        var affectedRows = parameters.Get<int>("p_rows");
-        transaction.Commit();
-        return affectedRows;
+            var affectedRows = parameters.Get<int>("p_rows");
+            transaction.Commit();
+            return affectedRows;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public int UpdatePassword(int userId, string passwordHash)
@@ -114,18 +123,36 @@ public sealed class LoginRepository : ILoginRepository
         parameters.Add("p_password_hash", passwordHash, DbType.String);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
-        connection.Execute(
-            "PKG_AUTH_ROLE.SP_USER_UPDATE_PASSWORD",
-            parameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
+        try
+        {
+            connection.Execute(
+                "PKG_AUTH_ROLE.SP_USER_UPDATE_PASSWORD",
+                parameters,
+                transaction,
+                commandType: CommandType.StoredProcedure);
 
-        var affectedRows = parameters.Get<int>("p_rows");
-        transaction.Commit();
-        return affectedRows;
+            var affectedRows = parameters.Get<int>("p_rows");
+            transaction.Commit();
+            return affectedRows;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    private IDbConnection OpenConnection()
+    {
+        var connection = dbContext.GetConnection;
+        if (connection.State != ConnectionState.Open)
+        {
+            connection.Open();
+        }
+        return connection;
     }
 
     private static Login MapLogin(IDictionary<string, object?> row)
@@ -140,8 +167,8 @@ public sealed class LoginRepository : ILoginRepository
                 ? (string)phone
                 : null,
             IsActive = row.TryGetValue("IS_ACTIVE", out var isActive) && isActive is not DBNull and not null
-    ? Convert.ToInt32(isActive) != 0
-    : null,
+                ? Convert.ToInt32(isActive) != 0
+                : null
         };
 
         if (row.TryGetValue("PASSWORD_HASH", out var passwordHash) && passwordHash is not DBNull and not null)

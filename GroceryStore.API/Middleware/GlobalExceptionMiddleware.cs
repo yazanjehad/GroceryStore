@@ -1,6 +1,8 @@
-﻿using System.Net;
+﻿using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using GroceryStore.Core.Common;
+using GroceryStore.Core.Exceptions;
 
 namespace GroceryStore.API.Middleware;
 
@@ -11,6 +13,9 @@ public sealed partial class GlobalExceptionMiddleware(
 {
     public async Task InvokeAsync(HttpContext context)
     {
+        var previousCulture = CultureInfo.CurrentCulture;
+        var previousUiCulture = CultureInfo.CurrentUICulture;
+
         ApplyRequestCulture(context);
 
         try
@@ -30,6 +35,11 @@ public sealed partial class GlobalExceptionMiddleware(
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsJsonAsync(response);
         }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+            CultureInfo.CurrentUICulture = previousUiCulture;
+        }
     }
 
     private static void ApplyRequestCulture(HttpContext context)
@@ -40,28 +50,43 @@ public sealed partial class GlobalExceptionMiddleware(
         if (string.IsNullOrWhiteSpace(headerLang)) return;
 
         var cultureName = headerLang.StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "ar-JO" : "en-US";
-        var culture = new System.Globalization.CultureInfo(cultureName);
-        System.Globalization.CultureInfo.CurrentCulture = culture;
-        System.Globalization.CultureInfo.CurrentUICulture = culture;
+        var culture = new CultureInfo(cultureName);
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
     }
 
     private static (HttpStatusCode Status, string Key) MapException(Exception ex)
     {
-        var match = OracleErrorCodeRegex().Match(ex.Message);
-        if (match.Success)
+        var oracleCode = FindOracleErrorCode(ex);
+        if (oracleCode is not null)
         {
-            var code = match.Groups["code"].Value;
-            var mappedKey = $"errors.{code}";
-            return (HttpStatusCode.BadRequest, mappedKey);
+            return (HttpStatusCode.BadRequest, $"errors.{oracleCode}");
         }
 
         return ex switch
         {
+            AccountInactiveException => (HttpStatusCode.Forbidden, "auth.account_inactive"),
+            InvalidCredentialsException => (HttpStatusCode.Unauthorized, "auth.invalid_credentials"),
             UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "common.unauthorized"),
             KeyNotFoundException => (HttpStatusCode.NotFound, "common.not_found"),
             ArgumentException => (HttpStatusCode.BadRequest, "common.validation_failed"),
             _ => (HttpStatusCode.InternalServerError, "common.unexpected_error")
         };
+    }
+
+    private static string? FindOracleErrorCode(Exception ex)
+    {
+        Exception? current = ex;
+        while (current is not null)
+        {
+            var match = OracleErrorCodeRegex().Match(current.Message);
+            if (match.Success)
+            {
+                return match.Groups["code"].Value;
+            }
+            current = current.InnerException;
+        }
+        return null;
     }
 
     [GeneratedRegex(@"\b(?<code>ERR_[A-Z0-9_]+)\b")]

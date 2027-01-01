@@ -21,11 +21,18 @@ public sealed class JsonLocalizationService : ILocalizationService
     public string GetMessage(string key, string? culture = null, params object[] args)
     {
         var lang = ResolveLang(culture);
-        var template =
-            (_catalogs.TryGetValue(lang, out var dict) && dict.TryGetValue(key, out var val))
-                ? val
-                : (_catalogs["en"].TryGetValue(key, out var fallback) ? fallback : key);
+        string? template = null;
 
+        if (_catalogs.TryGetValue(lang, out var dict) && dict.TryGetValue(key, out var val))
+        {
+            template = val;
+        }
+        else if (_catalogs.TryGetValue("en", out var enDict) && enDict.TryGetValue(key, out var fallback))
+        {
+            template = fallback;
+        }
+
+        template ??= key;
         return args.Length > 0 ? string.Format(CultureInfo.InvariantCulture, template, args) : template;
     }
 
