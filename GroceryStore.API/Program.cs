@@ -16,6 +16,14 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using FluentValidation;
+using GalaxyTraining.Core.DTOs.Category;
+using GalaxyTraining.Core.Validators.Category;
+using GalaxyTraining.Infra.Services;
+using GalaxyTraining.Core.DTOs.Unit;
+using GalaxyTraining.Core.Validators.Unit;
+using GalaxyTraining.Core.DTOs.OrderItem;
+using GalaxyTraining.Core.Validators.OrderItem;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -145,6 +153,42 @@ builder.Services.AddSwaggerGen(options =>
     options.OperationFilter<AuthorizeOperationFilter>();
 });
 
+// Service
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// FluentValidation
+builder.Services.AddScoped<
+    IValidator<CreateCategoryDto>,
+    CreateCategoryValidator>();
+
+builder.Services.AddScoped<
+    IValidator<UpdateCategoryDto>,
+    UpdateCategoryValidator>();
+// Unit Service
+builder.Services.AddScoped<IUnitService, UnitService>();
+
+// Unit Validators
+builder.Services.AddScoped<
+    IValidator<CreateUnitDto>,
+    CreateUnitValidator>();
+
+builder.Services.AddScoped<
+    IValidator<UpdateUnitDto>,
+    UpdateUnitValidator>();
+
+// Service
+builder.Services.AddScoped<
+    IOrderItemService,
+    OrderItemService>();
+
+// Validators
+builder.Services.AddScoped<
+    IValidator<CreateOrderItemDto>,
+    CreateOrderItemValidator>();
+
+builder.Services.AddScoped<
+    IValidator<UpdateOrderItemDto>,
+    UpdateOrderItemValidator>();
 var app = builder.Build();
 
 // Global Exception Handler (must be first in the pipeline)
