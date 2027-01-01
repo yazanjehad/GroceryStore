@@ -1,4 +1,4 @@
-namespace GroceryStore.Core.DTOs;
+namespace GroceryStore.Core.DTOs.Order;
 
 public sealed record CreateOrderItemInput(decimal ProductId, decimal Quantity);
 
