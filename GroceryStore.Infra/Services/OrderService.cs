@@ -1,40 +1,70 @@
-using GroceryStore.Core.DTOs;
+using FluentValidation;
+using GroceryStore.Core.DTOs.Order;
 using GroceryStore.Core.Models;
 using GroceryStore.Core.Repository;
 using GroceryStore.Core.Services;
 
 namespace GroceryStore.Infra.Services;
 
-public sealed class OrderService(IOrderRepository repository, IOrderItemRepository orderItems) : IOrderService
+public sealed class OrderService(
+    IOrderRepository repository,
+    IOrderItemRepository orderItems,
+    IValidator<CreateOrderDto> createValidator,
+    IValidator<UpdateOrderStatusDto> updateStatusValidator) : IOrderService
 {
-    public decimal Create(CreateOrderDto input, decimal? userId = null) =>
-        repository.Create(new Order
+    public decimal Create(CreateOrderDto input, decimal? userId = null)
+    {
+        createValidator.ValidateAndThrow(input);
+
+        var order = new Order
         {
             UserId = userId,
-            CustomerName = input.CustomerName,
-            CustomerPhone = input.CustomerPhone,
-            DeliveryAddress = input.DeliveryAddress,
+            CustomerName = input.CustomerName.Trim(),
+            CustomerPhone = input.CustomerPhone.Trim(),
+            DeliveryAddress = input.DeliveryAddress.Trim(),
             PaymentMethod = "COD",
             Orderitems = input.Items.Select(item => new Orderitem
             {
                 ProductId = item.ProductId,
                 Quantity = item.Quantity
             }).ToList()
-        });
+        };
 
-    public OrderResponseDto GetById(decimal orderId) =>
-        ToResponse(repository.GetById(orderId) ?? throw new KeyNotFoundException());
+        return repository.Create(order);
+    }
 
-    public IReadOnlyList<OrderResponseDto> GetByUser(decimal userId) =>
-        repository.GetByUser(userId).Select(ToResponse).ToList();
+    public OrderResponseDto GetById(decimal orderId)
+    {
+        if (orderId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(orderId), "validation.order_id_invalid");
+
+        var order = repository.GetById(orderId)
+            ?? throw new KeyNotFoundException("common.not_found");
+
+        return ToResponse(order);
+    }
+
+    public IReadOnlyList<OrderResponseDto> GetByUser(decimal userId)
+    {
+        if (userId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(userId), "common.validation_failed");
+
+        return repository.GetByUser(userId).Select(ToResponse).ToList();
+    }
 
     public IReadOnlyList<OrderResponseDto> GetAll() =>
         repository.GetAll().Select(ToResponse).ToList();
 
     public void UpdateStatus(decimal orderId, UpdateOrderStatusDto input)
     {
-        if (repository.UpdateStatus(orderId, input.Status.Trim().ToUpperInvariant()) == 0)
-            throw new KeyNotFoundException();
+        if (orderId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(orderId), "validation.order_id_invalid");
+
+        updateStatusValidator.ValidateAndThrow(input);
+
+        var normalizedStatus = input.Status.Trim().ToUpperInvariant();
+        if (repository.UpdateStatus(orderId, normalizedStatus) == 0)
+            throw new KeyNotFoundException("common.not_found");
     }
 
     private OrderResponseDto ToResponse(Order order)
@@ -43,7 +73,16 @@ public sealed class OrderService(IOrderRepository repository, IOrderItemReposito
             .Select(item => new OrderLineResponseDto(item.ProductId, item.Quantity, item.UnitPrice))
             .ToList();
 
-        return new(order.OrderId, order.UserId, order.CustomerName, order.CustomerPhone, order.DeliveryAddress,
-            order.PaymentMethod, order.Status, order.TotalAmount, order.CreatedAt, items);
+        return new(
+            order.OrderId,
+            order.UserId,
+            order.CustomerName,
+            order.CustomerPhone,
+            order.DeliveryAddress,
+            order.PaymentMethod,
+            order.Status,
+            order.TotalAmount,
+            order.CreatedAt,
+            items);
     }
 }

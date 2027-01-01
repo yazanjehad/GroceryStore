@@ -1,4 +1,4 @@
-using GroceryStore.Core.DTOs;
+using GroceryStore.Core.DTOs.Product;
 
 namespace GroceryStore.Core.Services;
 

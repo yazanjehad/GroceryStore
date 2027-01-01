@@ -1,7 +1,7 @@
 using FluentValidation;
 using GroceryStore.Core.DTOs.Roles;
 
-namespace GroceryStore.Core.Validators;
+namespace GroceryStore.Core.Validators.Role;
 
 public sealed class CreateRoleValidator : AbstractValidator<CreateRoleDto>
 {
