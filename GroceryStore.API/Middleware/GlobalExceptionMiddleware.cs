@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using FluentValidation;
 using GroceryStore.Core.Common;
 using GroceryStore.Core.Exceptions;
 
@@ -11,6 +12,13 @@ public sealed partial class GlobalExceptionMiddleware(
     ILogger<GlobalExceptionMiddleware> logger,
     ILocalizationService localization)
 {
+    private static readonly string[] DomainMessagePrefixes =
+    [
+        "roles.",
+        "categories.",
+        "validation."
+    ];
+
     public async Task InvokeAsync(HttpContext context)
     {
         var previousCulture = CultureInfo.CurrentCulture;
@@ -55,7 +63,6 @@ public sealed partial class GlobalExceptionMiddleware(
     {
         var localized = localization.GetMessage(messageKey);
 
-        // إذا رجّع القاموس نفس المفتاح أو نص فارغ، نرجّع رسالة خطأ عامة آمنة
         if (string.IsNullOrWhiteSpace(localized) ||
             string.Equals(localized, messageKey, StringComparison.Ordinal))
         {
@@ -91,10 +98,15 @@ public sealed partial class GlobalExceptionMiddleware(
         }
 
         if (ex is InvalidOperationException invalidOp &&
-            !string.IsNullOrWhiteSpace(invalidOp.Message) &&
-            invalidOp.Message.StartsWith("roles.", StringComparison.Ordinal))
+            TryMatchDomainKey(invalidOp.Message, out var invalidOpKey))
         {
-            return (HttpStatusCode.BadRequest, invalidOp.Message);
+            return (HttpStatusCode.BadRequest, invalidOpKey);
+        }
+
+        if (ex is ArgumentOutOfRangeException argRange &&
+            TryMatchDomainKey(argRange.Message, out var argRangeKey))
+        {
+            return (HttpStatusCode.BadRequest, argRangeKey);
         }
 
         return ex switch
@@ -103,9 +115,29 @@ public sealed partial class GlobalExceptionMiddleware(
             InvalidCredentialsException => (HttpStatusCode.Unauthorized, "auth.invalid_credentials"),
             UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "common.unauthorized"),
             KeyNotFoundException => (HttpStatusCode.NotFound, "common.not_found"),
+            ValidationException => (HttpStatusCode.BadRequest, "common.validation_failed"),
             ArgumentException => (HttpStatusCode.BadRequest, "common.validation_failed"),
             _ => (HttpStatusCode.InternalServerError, "common.unexpected_error")
         };
+    }
+
+    private static bool TryMatchDomainKey(string? message, out string matchedKey)
+    {
+        matchedKey = string.Empty;
+        if (string.IsNullOrWhiteSpace(message))
+            return false;
+
+        var candidate = message.Split('\n').First().Split(':').Last().Trim();
+        foreach (var prefix in DomainMessagePrefixes)
+        {
+            if (candidate.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                matchedKey = candidate;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string? FindOracleErrorCode(Exception ex)

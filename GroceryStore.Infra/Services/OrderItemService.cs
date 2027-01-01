@@ -1,14 +1,14 @@
 ﻿using System;
 
 using FluentValidation;
-using GalaxyTraining.Core.DTOs.OrderItem;
-using GalaxyTraining.Core.Models;
-using GalaxyTraining.Core.Repository;
-using GalaxyTraining.Core.Services;
+using GroceryStore.Core.DTOs.OrderItem;
+using GroceryStore.Core.Models;
+using GroceryStore.Core.Repository;
+using GroceryStore.Core.Services;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GalaxyTraining.Infra.Services
+namespace GroceryStore.Infra.Services
 {
     public class OrderItemService : IOrderItemService
     {

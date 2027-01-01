@@ -1,5 +1,5 @@
 ﻿using System;
-namespace GalaxyTraining.Core.DTOs.OrderItem
+namespace GroceryStore.Core.DTOs.OrderItem
 {
     public class OrderItemResponseDto
     {

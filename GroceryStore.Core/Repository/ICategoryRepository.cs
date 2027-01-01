@@ -1,16 +1,13 @@
+using GroceryStore.Core.DTOs.Category;
 using GroceryStore.Core.Models;
-using System.Collections.Generic;
 
-namespace GroceryStore.Core.Repository
+namespace GroceryStore.Core.Repository;
+
+public interface ICategoryRepository
 {
-    public interface ICategoryRepository
-    {
-        List<Category> GetAllCategories();
-
-        int CreateCategory(Category category);
-
-        int UpdateCategory(Category category);
-
-        int DeleteCategory(int categoryId);
-    }
+    IReadOnlyList<Category> GetAll();
+    Category? GetById(int categoryId);
+    int Create(string name, string? description);
+    int Update(int categoryId, string name, string? description);
+    int Delete(int categoryId);
 }

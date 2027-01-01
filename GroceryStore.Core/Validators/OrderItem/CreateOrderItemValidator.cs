@@ -1,9 +1,9 @@
 ﻿using System;
 
 using FluentValidation;
-using GalaxyTraining.Core.DTOs.OrderItem;
+using GroceryStore.Core.DTOs.OrderItem;
 
-namespace GalaxyTraining.Core.Validators.OrderItem
+namespace GroceryStore.Core.Validators.OrderItem
 {
     public class CreateOrderItemValidator
         : AbstractValidator<CreateOrderItemDto>

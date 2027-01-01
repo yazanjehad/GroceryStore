@@ -1,13 +1,13 @@
 ﻿using System;
 using FluentValidation;
-using GalaxyTraining.Core.DTOs.Unit;
-using GalaxyTraining.Core.Models;
-using GalaxyTraining.Core.Repository;
-using GalaxyTraining.Core.Services;
+using GroceryStore.Core.Models;
+using GroceryStore.Core.Repository;
+using GroceryStore.Core.Services;
 using System.Collections.Generic;
 using System.Linq;
+using GroceryStore.Core.DTOs.Unit;
 
-namespace GalaxyTraining.Infra.Services
+namespace GroceryStore.Infra.Services
 {
     public class UnitService : IUnitService
     {

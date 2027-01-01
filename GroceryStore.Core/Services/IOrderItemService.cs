@@ -1,8 +1,8 @@
 ﻿using System;
-using GalaxyTraining.Core.DTOs.OrderItem;
 using System.Collections.Generic;
+using GroceryStore.Core.DTOs.OrderItem;
 
-namespace GalaxyTraining.Core.Services
+namespace GroceryStore.Core.Services
 {
     public interface IOrderItemService
     {
