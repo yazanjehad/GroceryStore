@@ -116,11 +116,8 @@ builder.Services.AddScoped<IUnitRepository, UnitRepository>();
 builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
-<<<<<<< HEAD
 builder.Services.AddScoped<IRoleService, RoleService>();
-=======
 builder.Services.AddScoped<ILoginService, LoginService>();
->>>>>>> origin/feature/service-auth
 
 // Swagger / OpenAPI + XML Docs + Bearer Auth
 builder.Services.AddEndpointsApiExplorer();
