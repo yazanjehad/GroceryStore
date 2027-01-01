@@ -39,6 +39,18 @@ public sealed class InventoryBatchRepository : IInventoryBatchRepository
             .ToList();
     }
 
+    public Inventorybatch? GetById(decimal batchId)
+    {
+        const string sql = """
+            SELECT BATCH_ID AS BatchId, PRODUCT_ID AS ProductId, BATCH_CODE AS BatchCode,
+                   QUANTITY AS Quantity, EXPIRY_DATE AS ExpiryDate, RECEIVED_AT AS ReceivedAt
+            FROM INVENTORYBATCH WHERE BATCH_ID = :batchId
+            """;
+
+        using var connection = _dbContext.GetConnection;
+        return connection.QuerySingleOrDefault<Inventorybatch>(sql, new { batchId });
+    }
+
     public decimal Create(Inventorybatch batch)
     {
         var parameters = new DynamicParameters();
