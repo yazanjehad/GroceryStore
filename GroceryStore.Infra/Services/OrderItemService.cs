@@ -1,143 +1,93 @@
-﻿using System;
-
-using FluentValidation;
+﻿using FluentValidation;
 using GroceryStore.Core.DTOs.OrderItem;
 using GroceryStore.Core.Models;
 using GroceryStore.Core.Repository;
 using GroceryStore.Core.Services;
-using System.Collections.Generic;
-using System.Linq;
 
-namespace GroceryStore.Infra.Services
+namespace GroceryStore.Infra.Services;
+
+public sealed class OrderItemService(
+    IOrderItemRepository orderItemRepository,
+    IOrderRepository orderRepository,
+    IValidator<CreateOrderItemDto> createValidator,
+    IValidator<UpdateOrderItemDto> updateValidator) : IOrderItemService
 {
-    public class OrderItemService : IOrderItemService
+    private void EnsureOrderIsEditable(int orderId)
     {
-        private readonly IOrderItemRepository orderItemRepository;
-        private readonly IOrderRepository orderRepository;
+        var order = orderRepository.GetById(orderId)
+      ?? throw new KeyNotFoundException("common.not_found");
 
-        private readonly IValidator<CreateOrderItemDto> createValidator;
-        private readonly IValidator<UpdateOrderItemDto> updateValidator;
-
-        public OrderItemService(
-            IOrderItemRepository _orderItemRepository,
-            IOrderRepository _orderRepository,
-            IValidator<CreateOrderItemDto> _createValidator,
-            IValidator<UpdateOrderItemDto> _updateValidator)
-        {
-            orderItemRepository = _orderItemRepository;
-            orderRepository = _orderRepository;
-            createValidator = _createValidator;
-            updateValidator = _updateValidator;
-        }
-
-        // CHECK ORDER STATUS
-        private void EnsureOrderIsEditable(int orderId)
-        {
-            var order = orderRepository.GetOrderById(orderId);
-
-            if (order == null)
-                throw new KeyNotFoundException("common.not_found");
-
-            if (order.Status == "CANCELLED" ||
-                order.Status == "DELIVERED")
-            {
-                throw new ValidationException(
-                    "order.cannot_modify"
-                );
-            }
-        }
-
-        // GET ALL ITEMS BY ORDER ID
-        public List<OrderItemResponseDto> GetByOrderId(int orderId)
-        {
-            if (orderId <= 0)
-                throw new ValidationException("order.id.invalid");
-
-            var items = orderItemRepository.GetOrderItems(orderId);
-
-            return items.Select(x => new OrderItemResponseDto
-            {
-                OrderItemId = x.OrderItemId,
-                OrderId = x.OrderId,
-                ProductId = x.ProductId,
-                ProductName = x.ProductName,
-                Quantity = x.Quantity,
-                UnitPrice = x.UnitPrice,
-                SubTotal = x.Quantity * x.UnitPrice
-            }).ToList();
-        }
-
-        // GET ITEM BY ID
-        public OrderItemResponseDto GetById(int orderItemId)
-        {
-            if (orderItemId <= 0)
-                throw new ValidationException("order_item.id.invalid");
-
-            var item = orderItemRepository.GetOrderItemById(orderItemId);
-
-            if (item == null)
-                throw new KeyNotFoundException("common.not_found");
-
-            return new OrderItemResponseDto
-            {
-                OrderItemId = item.OrderItemId,
-                OrderId = item.OrderId,
-                ProductId = item.ProductId,
-                ProductName = item.ProductName,
-                Quantity = item.Quantity,
-                UnitPrice = item.UnitPrice,
-                SubTotal = item.Quantity * item.UnitPrice
-            };
-        }
-
-        // CREATE ORDER ITEM
-        public int Create(CreateOrderItemDto dto)
-        {
-            createValidator.ValidateAndThrow(dto);
-
-            EnsureOrderIsEditable(dto.OrderId);
-
-            return orderItemRepository.CreateOrderItem(
-                dto.OrderId,
-                dto.ProductId,
-                dto.Quantity
-            );
-        }
-
-        // UPDATE ORDER ITEM
-        public int Update(UpdateOrderItemDto dto)
-        {
-            updateValidator.ValidateAndThrow(dto);
-
-            var existingItem =
-                orderItemRepository.GetOrderItemById(dto.OrderItemId);
-
-            if (existingItem == null)
-                throw new KeyNotFoundException("common.not_found");
-
-            EnsureOrderIsEditable(existingItem.OrderId);
-
-            return orderItemRepository.UpdateOrderItem(
-                dto.OrderItemId,
-                dto.Quantity
-            );
-        }
-
-        // DELETE ORDER ITEM
-        public int Delete(int orderItemId)
-        {
-            if (orderItemId <= 0)
-                throw new ValidationException("order_item.id.invalid");
-
-            var existingItem =
-                orderItemRepository.GetOrderItemById(orderItemId);
-
-            if (existingItem == null)
-                throw new KeyNotFoundException("common.not_found");
-
-            EnsureOrderIsEditable(existingItem.OrderId);
-
-            return orderItemRepository.DeleteOrderItem(orderItemId);
-        }
+        if (order.Status is "CANCELLED" or "DELIVERED")
+            throw new InvalidOperationException("orders.cannot_modify");
     }
+
+    public IReadOnlyList<OrderItemResponseDto> GetByOrderId(int orderId)
+    {
+        if (orderId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(orderId), "validation.order_id_invalid");
+
+        return orderItemRepository.GetOrderItems(orderId)
+            .Select(ToDto)
+            .ToList();
+    }
+
+    public OrderItemResponseDto GetById(int orderItemId)
+    {
+        if (orderItemId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(orderItemId), "validation.order_item_id_invalid");
+
+        var item = orderItemRepository.GetOrderItemById(orderItemId)
+            ?? throw new KeyNotFoundException("common.not_found");
+
+        return ToDto(item);
+    }
+
+    public int Create(CreateOrderItemDto dto)
+    {
+        createValidator.ValidateAndThrow(dto);
+        EnsureOrderIsEditable(dto.OrderId);
+        return orderItemRepository.CreateOrderItem(dto.OrderId, dto.ProductId, dto.Quantity);
+    }
+
+    public int Update(UpdateOrderItemDto dto)
+    {
+        updateValidator.ValidateAndThrow(dto);
+
+        var existingItem = orderItemRepository.GetOrderItemById(dto.OrderItemId)
+            ?? throw new KeyNotFoundException("common.not_found");
+
+        EnsureOrderIsEditable((int)existingItem.OrderId);
+
+        var result = orderItemRepository.UpdateOrderItem(dto.OrderItemId, dto.Quantity);
+        if (result == 0)
+            throw new KeyNotFoundException("common.not_found");
+
+        return result;
+    }
+
+    public int Delete(int orderItemId)
+    {
+        if (orderItemId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(orderItemId), "validation.order_item_id_invalid");
+
+        var existingItem = orderItemRepository.GetOrderItemById(orderItemId)
+            ?? throw new KeyNotFoundException("common.not_found");
+
+        EnsureOrderIsEditable((int)existingItem.OrderId);
+
+        var result = orderItemRepository.DeleteOrderItem(orderItemId);
+        if (result == 0)
+            throw new KeyNotFoundException("common.not_found");
+
+        return result;
+    }
+
+    private static OrderItemResponseDto ToDto(Orderitem x) => new(
+        OrderItemId: (int)x.OrderItemId,
+        OrderId: (int)x.OrderId,
+        ProductId: (int)x.ProductId,
+        ProductName: x.ProductName,
+        Quantity: x.Quantity,
+        UnitPrice: x.UnitPrice,
+        SubTotal: x.Quantity * x.UnitPrice);
 }

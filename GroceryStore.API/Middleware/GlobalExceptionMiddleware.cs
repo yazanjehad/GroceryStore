@@ -17,6 +17,7 @@ public sealed partial class GlobalExceptionMiddleware(
         "roles.",
         "categories.",
         "units.",
+        "orders.",
         "validation."
     ];
 

@@ -1,6 +1,4 @@
 using FluentValidation;
-using GalaxyTraining.Core.Services;
-using GalaxyTraining.Infra.Services;
 using GroceryStore.API.Filters;
 using GroceryStore.API.Middleware;
 using GroceryStore.API.Services;

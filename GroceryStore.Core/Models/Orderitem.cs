@@ -33,4 +33,5 @@ public partial class Orderitem
     [ForeignKey("ProductId")]
     [InverseProperty("Orderitems")]
     public virtual Product Product { get; set; } = null!;
+    public string ProductName { get; set; }
 }
