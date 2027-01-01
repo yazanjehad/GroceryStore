@@ -26,13 +26,20 @@ public sealed partial class GlobalExceptionMiddleware(
         {
             logger.LogError(ex, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
 
+            if (context.Response.HasStarted)
+            {
+                logger.LogWarning("Response has already started; skipping error payload write.");
+                throw;
+            }
+
             var (statusCode, messageKey) = MapException(ex);
-            var message = ResolveLocalizedMessage(messageKey);
+            var (resolvedKey, message) = ResolveLocalization(messageKey);
 
             var response = ApiResponse<object>.Fail(
-                messageKey: messageKey,
+                messageKey: resolvedKey,
                 message: message);
 
+            context.Response.Clear();
             context.Response.StatusCode = (int)statusCode;
             context.Response.ContentType = "application/json; charset=utf-8";
             await context.Response.WriteAsJsonAsync(response);
@@ -44,18 +51,20 @@ public sealed partial class GlobalExceptionMiddleware(
         }
     }
 
-    private string ResolveLocalizedMessage(string messageKey)
+    private (string Key, string Message) ResolveLocalization(string messageKey)
     {
         var localized = localization.GetMessage(messageKey);
 
-        // إذا رجّع القاموس نفس المفتاح يعني المفتاح غير معرّف في ملف اللغة
+        // إذا رجّع القاموس نفس المفتاح أو نص فارغ، نرجّع رسالة خطأ عامة آمنة
         if (string.IsNullOrWhiteSpace(localized) ||
             string.Equals(localized, messageKey, StringComparison.Ordinal))
         {
-            return localization.GetMessage("common.unexpected_error");
+            const string fallbackKey = "common.unexpected_error";
+            var fallbackMessage = localization.GetMessage(fallbackKey);
+            return (fallbackKey, string.IsNullOrWhiteSpace(fallbackMessage) ? fallbackKey : fallbackMessage);
         }
 
-        return localized;
+        return (messageKey, localized);
     }
 
     private static void ApplyRequestCulture(HttpContext context)
@@ -65,8 +74,10 @@ public sealed partial class GlobalExceptionMiddleware(
 
         if (string.IsNullOrWhiteSpace(headerLang)) return;
 
-        var cultureName = headerLang.StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "ar-JO" : "en-US";
+        var normalized = headerLang.Trim().Split(';').FirstOrDefault() ?? string.Empty;
+        var cultureName = normalized.StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "ar-JO" : "en-US";
         var culture = new CultureInfo(cultureName);
+
         CultureInfo.CurrentCulture = culture;
         CultureInfo.CurrentUICulture = culture;
     }
@@ -77,6 +88,13 @@ public sealed partial class GlobalExceptionMiddleware(
         if (oracleCode is not null)
         {
             return (HttpStatusCode.BadRequest, $"errors.{oracleCode}");
+        }
+
+        if (ex is InvalidOperationException invalidOp &&
+            !string.IsNullOrWhiteSpace(invalidOp.Message) &&
+            invalidOp.Message.StartsWith("roles.", StringComparison.Ordinal))
+        {
+            return (HttpStatusCode.BadRequest, invalidOp.Message);
         }
 
         return ex switch

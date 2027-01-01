@@ -7,21 +7,14 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace GroceryStore.Infra.Repository;
 
-public sealed class RoleRepository : IRoleRepository
+public sealed class RoleRepository(IDbContext dbContext) : IRoleRepository
 {
-    private readonly IDbContext _dbContext;
-
-    public RoleRepository(IDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public List<Role> GetAll()
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var rows = connection.Query(
             "PKG_AUTH_ROLE.SP_ROLE_GET_ALL",
             parameters,
@@ -38,7 +31,7 @@ public sealed class RoleRepository : IRoleRepository
         parameters.Add("p_role_id", roleId, DbType.Int32);
         parameters.Add("p_cursor", new RefCursorParameter());
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         var row = (IDictionary<string, object?>?)connection.QuerySingleOrDefault(
             "PKG_AUTH_ROLE.SP_ROLE_GET_BY_ID",
             parameters,
@@ -53,7 +46,7 @@ public sealed class RoleRepository : IRoleRepository
         parameters.Add("p_role_name", roleName, DbType.String);
         parameters.Add("p_role_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
         connection.Execute(
@@ -74,11 +67,11 @@ public sealed class RoleRepository : IRoleRepository
         parameters.Add("p_role_name", roleName, DbType.String);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
         connection.Execute(
-            "PKG_AUTH_ROLE.SP_ROLE_UPDATE",
+            "SP_ROLE_UPDATE",
             parameters,
             transaction,
             commandType: CommandType.StoredProcedure);
@@ -94,7 +87,7 @@ public sealed class RoleRepository : IRoleRepository
         parameters.Add("p_role_id", roleId, DbType.Int32);
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = _dbContext.GetConnection;
+        using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
         connection.Execute(
@@ -108,14 +101,19 @@ public sealed class RoleRepository : IRoleRepository
         return affectedRows;
     }
 
-    private static Role MapRole(IDictionary<string, object?> row)
+    private IDbConnection OpenConnection()
     {
-        return new Role
-        {
-            RoleId = Convert.ToInt32(row["ROLE_ID"]),
-            RoleName = (string)row["ROLE_NAME"]!
-        };
+        var connection = dbContext.GetConnection;
+        if (connection.State != ConnectionState.Open)
+            connection.Open();
+        return connection;
     }
+
+    private static Role MapRole(IDictionary<string, object?> row) => new()
+    {
+        RoleId = Convert.ToInt32(row["ROLE_ID"]),
+        RoleName = Convert.ToString(row["ROLE_NAME"]) ?? string.Empty
+    };
 
     private sealed class RefCursorParameter : SqlMapper.ICustomQueryParameter
     {

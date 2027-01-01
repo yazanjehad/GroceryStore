@@ -37,6 +37,7 @@
     "ERR_PRODUCT_INACTIVE": "Product is inactive.",
     "ERR_ORDER_ALREADY_CANCELLED": "Order is already cancelled.",
     "ERR_INVALID_ORDER_STATUS": "Invalid order status transition.",
-    "ERR_CANNOT_CANCEL_DELIVERED": "Delivered orders cannot be cancelled."
+    "ERR_CANNOT_CANCEL_DELIVERED": "Delivered orders cannot be cancelled.",
+    "ERR_BUILTIN_ROLE_PROTECTED": "Built-in roles cannot be modified or replaced."
   }
 }
