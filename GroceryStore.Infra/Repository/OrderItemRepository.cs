@@ -46,29 +46,37 @@ public sealed class OrderItemRepository(IDbContext dbContext) : IOrderItemReposi
         using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
-        var parameters = new DynamicParameters();
-        parameters.Add("p_order_id", orderId, DbType.Int32);
-        parameters.Add("p_product_id", productId, DbType.Int32);
-        parameters.Add("p_quantity", quantity, DbType.Decimal);
+        try
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("p_order_id", orderId, DbType.Int32);
+            parameters.Add("p_product_id", productId, DbType.Int32);
+            parameters.Add("p_quantity", quantity, DbType.Decimal);
 
-        connection.Execute(
-            "PKG_ORDERS.SP_ORDER_ADD_ITEM_AND_DEDUCT",
-            parameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
+            connection.Execute(
+                "PKG_ORDERS.SP_ORDER_ADD_ITEM_AND_DEDUCT",
+                parameters,
+                transaction,
+                commandType: CommandType.StoredProcedure);
 
-        var totalParameters = new DynamicParameters();
-        totalParameters.Add("p_order_id", orderId, DbType.Int32);
-        totalParameters.Add("p_total", dbType: DbType.Decimal, direction: ParameterDirection.Output);
+            var totalParameters = new DynamicParameters();
+            totalParameters.Add("p_order_id", orderId, DbType.Int32);
+            totalParameters.Add("p_total", dbType: DbType.Decimal, direction: ParameterDirection.Output);
 
-        connection.Execute(
-            "PKG_ORDERS.SP_ORDER_FINALIZE_TOTAL",
-            totalParameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
+            connection.Execute(
+                "PKG_ORDERS.SP_ORDER_FINALIZE_TOTAL",
+                totalParameters,
+                transaction,
+                commandType: CommandType.StoredProcedure);
 
-        transaction.Commit();
-        return 1;
+            transaction.Commit();
+            return 1;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public int UpdateOrderItem(int orderItemId, decimal quantity)
@@ -76,40 +84,37 @@ public sealed class OrderItemRepository(IDbContext dbContext) : IOrderItemReposi
         var parameters = new DynamicParameters();
         parameters.Add("p_order_item_id", orderItemId, DbType.Int32);
         parameters.Add("p_quantity", quantity, DbType.Decimal);
-        parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-        using var connection = OpenConnection();
-        using var transaction = connection.BeginTransaction();
-
-        connection.Execute(
-            "PKG_ORDERS.SP_ORDERITEM_UPDATE",
-            parameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
-
-        var affectedRows = parameters.Get<int>("p_rows");
-        transaction.Commit();
-        return affectedRows;
+        return ExecuteChange("PKG_ORDERS.SP_ORDERITEM_UPDATE", parameters);
     }
 
     public int DeleteOrderItem(int orderItemId)
     {
         var parameters = new DynamicParameters();
         parameters.Add("p_order_item_id", orderItemId, DbType.Int32);
+
+        return ExecuteChange("PKG_ORDERS.SP_ORDERITEM_DELETE", parameters);
+    }
+
+    private int ExecuteChange(string procedure, DynamicParameters parameters)
+    {
         parameters.Add("p_rows", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
         using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
-        connection.Execute(
-            "PKG_ORDERS.SP_ORDERITEM_DELETE",
-            parameters,
-            transaction,
-            commandType: CommandType.StoredProcedure);
-
-        var affectedRows = parameters.Get<int>("p_rows");
-        transaction.Commit();
-        return affectedRows;
+        try
+        {
+            connection.Execute(procedure, parameters, transaction, commandType: CommandType.StoredProcedure);
+            var affectedRows = parameters.Get<int>("p_rows");
+            transaction.Commit();
+            return affectedRows;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     private IDbConnection OpenConnection()

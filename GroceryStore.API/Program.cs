@@ -129,6 +129,7 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
 // Swagger / OpenAPI + XML Docs + Bearer Auth
 builder.Services.AddEndpointsApiExplorer();
@@ -154,6 +155,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 
     options.OperationFilter<AuthorizeOperationFilter>();
+    options.OperationFilter<AcceptLanguageOperationFilter>();
 });
 
 var app = builder.Build();
@@ -169,6 +171,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

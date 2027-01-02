@@ -1,11 +1,15 @@
-﻿using GroceryStore.Core.DTOs.Category;
+﻿using FluentValidation;
+using GroceryStore.Core.DTOs.Category;
 using GroceryStore.Core.Models;
 using GroceryStore.Core.Repository;
 using GroceryStore.Core.Services;
 
 namespace GroceryStore.Infra.Services;
 
-public sealed class CategoryService(ICategoryRepository categories) : ICategoryService
+public sealed class CategoryService(
+    ICategoryRepository categories,
+    IValidator<CreateCategoryDto> createValidator,
+    IValidator<UpdateCategoryDto> updateValidator) : ICategoryService
 {
     public IReadOnlyList<CategoryDto> GetAll() =>
         categories.GetAll().Select(ToDto).ToList();
@@ -21,6 +25,8 @@ public sealed class CategoryService(ICategoryRepository categories) : ICategoryS
 
     public CategoryDto Create(CreateCategoryDto input)
     {
+        createValidator.ValidateAndThrow(input);
+
         var name = input.Name.Trim();
         var description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
         var id = categories.Create(name, description);
@@ -31,6 +37,8 @@ public sealed class CategoryService(ICategoryRepository categories) : ICategoryS
     {
         if (categoryId <= 0)
             throw new ArgumentOutOfRangeException(nameof(categoryId), "validation.category_id_invalid");
+
+        updateValidator.ValidateAndThrow(input);
 
         _ = categories.GetById(categoryId) ?? throw new KeyNotFoundException();
 
@@ -53,5 +61,5 @@ public sealed class CategoryService(ICategoryRepository categories) : ICategoryS
     }
 
     private static CategoryDto ToDto(Category c) =>
-     new((int)c.CategoryId, c.Name, c.Description);
+        new((int)c.CategoryId, c.Name, c.Description);
 }

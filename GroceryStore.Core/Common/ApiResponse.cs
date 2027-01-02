@@ -4,7 +4,7 @@ public class ApiResponse<T>
 {
     public bool Success { get; init; }
     public string MessageKey { get; init; } = string.Empty;
-    public string? Message { get; init; }
+    public string? Message { get; set; }
     public T? Data { get; init; }
     public IDictionary<string, string[]>? Errors { get; init; }
 
