@@ -5,7 +5,12 @@
     "unauthorized": "طلب غير مصرح به.",
     "forbidden": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
     "not_found": "العنصر المطلوب غير موجود.",
-    "unexpected_error": "حدث خطأ غير متوقع."
+    "unexpected_error": "حدث خطأ غير متوقع.",
+    "created": "تم الإنشاء بنجاح.",
+    "updated": "تم التحديث بنجاح.",
+    "deleted": "تم الحذف بنجاح.",
+    "found": " تم العثور على العنصر بنجاح.",
+    "uploaded": "تم رفع الملف بنجاح."
   },
   "validation": {
     "full_name_required": "الاسم الكامل مطلوب.",
@@ -28,7 +33,9 @@
     "unit_name_max_length": "اسم الوحدة يجب ألا يتجاوز 50 حرفاً.",
     "order_id_invalid": "معرف الطلب غير صالح.",
     "product_id_invalid": "معرف المنتج غير صالح.",
-    "order_item_id_invalid": "معرف عنصر الطلب غير صالح."
+    "order_item_id_invalid": "معرف عنصر الطلب غير صالح.",
+    "image_required": "الصورة مطلوبة."
+
   },
   "auth": {
     "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",

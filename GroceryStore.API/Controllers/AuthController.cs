@@ -31,8 +31,8 @@ public sealed class AuthController(
 
         var response = ApiResponse<UserResponseDto>.Ok(
             data: user,
-            messageKey: "common.success",
-            message: localization.GetMessage("common.success"));
+            messageKey: "common.created",
+            message: localization.GetMessage("common.created"));
 
         return StatusCode(StatusCodes.Status201Created, response);
     }

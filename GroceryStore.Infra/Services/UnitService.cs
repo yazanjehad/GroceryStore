@@ -1,11 +1,15 @@
-﻿using GroceryStore.Core.DTOs.Unit;
+﻿using FluentValidation;
+using GroceryStore.Core.DTOs.Unit;
 using GroceryStore.Core.Models;
 using GroceryStore.Core.Repository;
 using GroceryStore.Core.Services;
 
 namespace GroceryStore.Infra.Services;
 
-public sealed class UnitService(IUnitRepository units) : IUnitService
+public sealed class UnitService(
+    IUnitRepository units,
+    IValidator<CreateUnitDto> createValidator,
+    IValidator<UpdateUnitDto> updateValidator) : IUnitService
 {
     public IReadOnlyList<UnitResponseDto> GetAll() =>
         units.GetAll().Select(ToDto).ToList();
@@ -15,12 +19,14 @@ public sealed class UnitService(IUnitRepository units) : IUnitService
         if (unitId <= 0)
             throw new ArgumentOutOfRangeException(nameof(unitId), "validation.unit_id_invalid");
 
-        var unit = units.GetById(unitId) ?? throw new KeyNotFoundException();
+        var unit = units.GetById(unitId) ?? throw new KeyNotFoundException("common.not_found");
         return ToDto(unit);
     }
 
     public UnitResponseDto Create(CreateUnitDto input)
     {
+        createValidator.ValidateAndThrow(input);
+
         var name = input.UnitName.Trim();
         var id = units.Create(name);
         return new UnitResponseDto(id, name);
@@ -31,11 +37,13 @@ public sealed class UnitService(IUnitRepository units) : IUnitService
         if (unitId <= 0)
             throw new ArgumentOutOfRangeException(nameof(unitId), "validation.unit_id_invalid");
 
-        _ = units.GetById(unitId) ?? throw new KeyNotFoundException();
+        updateValidator.ValidateAndThrow(input);
+
+        _ = units.GetById(unitId) ?? throw new KeyNotFoundException("common.not_found");
 
         var name = input.UnitName.Trim();
         if (units.Update(unitId, name) == 0)
-            throw new KeyNotFoundException();
+            throw new KeyNotFoundException("common.not_found");
     }
 
     public void Delete(int unitId)
@@ -43,10 +51,10 @@ public sealed class UnitService(IUnitRepository units) : IUnitService
         if (unitId <= 0)
             throw new ArgumentOutOfRangeException(nameof(unitId), "validation.unit_id_invalid");
 
-        _ = units.GetById(unitId) ?? throw new KeyNotFoundException();
+        _ = units.GetById(unitId) ?? throw new KeyNotFoundException("common.not_found");
 
         if (units.Delete(unitId) == 0)
-            throw new KeyNotFoundException();
+            throw new KeyNotFoundException("common.not_found");
     }
 
     private static UnitResponseDto ToDto(Unit u) =>

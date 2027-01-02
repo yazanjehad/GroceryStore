@@ -5,7 +5,14 @@
     "unauthorized": "Unauthorized request.",
     "forbidden": "You do not have permission to perform this action.",
     "not_found": "Requested resource was not found.",
-    "unexpected_error": "An unexpected error occurred."
+    "unexpected_error": "An unexpected error occurred.",
+    "created": "Successfully created.",
+    "updated": "Successfully updated.",
+    "deleted": "Successfully deleted.",
+    "found": "Successfully found the resource.",
+    "uploaded": "File uploaded successfully."
+
+
   },
   "validation": {
     "full_name_required": "Full name is required.",
@@ -26,7 +33,9 @@
     "unit_name_max_length": "Unit name cannot exceed 50 characters.",
     "order_id_invalid": "Invalid order ID.",
     "product_id_invalid": "Invalid product ID.",
-    "order_item_id_invalid": "Invalid order item ID."
+    "order_item_id_invalid": "Invalid order item ID.",
+    "image_required": "Image is required."
+
   },
   "auth": {
     "invalid_credentials": "Invalid email or password.",
